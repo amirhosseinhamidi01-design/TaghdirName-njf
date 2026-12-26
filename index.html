@@ -1373,6 +1373,192 @@
       background: #B91C1C;
     }
 
+    /* راهنمای کد ناحیه/منطقه در فرم کاربر و بخش سهمیه مناطق در پنل مدیریت */
+    .region-code-hint {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      line-height: 1.6;
+      margin-top: 2px;
+    }
+
+    .region-code-hint.ok {
+      display: block;
+      background: var(--success-soft);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .region-code-hint.err {
+      display: block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    input[readonly] {
+      background: #EEF2F7 !important;
+      color: #334155 !important;
+      cursor: default;
+    }
+
+    .quota-bulk-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .quota-bulk-row {
+        grid-template-columns: 1fr;
+      }
+      .quota-bulk-row .btn {
+        width: 100%;
+      }
+    }
+
+    .quota-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quota-toolbar .search-input {
+      flex: 1 1 200px;
+    }
+
+    .quota-list-head {
+      display: grid;
+      grid-template-columns: 42px 1.6fr 110px 96px 112px 44px;
+      gap: 8px;
+      padding: 9px 10px;
+      background: #F1F5F9;
+      border: 1px solid var(--border-soft);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      align-items: center;
+    }
+
+    .quota-list-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 0 0 12px 12px;
+      background: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .quota-item-row {
+      display: grid;
+      grid-template-columns: 42px 1.6fr 110px 96px 112px 44px;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      align-items: center;
+    }
+
+    .quota-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .quota-item-row:hover {
+      background: #F8FAFC;
+    }
+
+    .quota-row-num {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .quota-item-row input {
+      padding: 7px 9px !important;
+      font-size: 13.5px !important;
+      border-radius: 8px !important;
+    }
+
+    .quota-usage-cell {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .quota-del-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #FECACA;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .quota-del-btn:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .badge-red {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    .quota-mobile-label {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    @media (max-width: 680px) {
+      .quota-list-head {
+        display: none;
+      }
+      .quota-list-wrap {
+        border-radius: 12px;
+      }
+      .quota-item-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 11px 10px;
+        border-bottom: 2px solid #F1F5F9;
+      }
+      .quota-row-num {
+        display: none;
+      }
+      .quota-cell-name {
+        grid-column: 1 / -1;
+      }
+      .quota-usage-cell {
+        justify-content: flex-start;
+      }
+      .quota-del-cell {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .quota-mobile-label {
+        display: block;
+      }
+    }
+
     /* بهینه‌سازی دقیق برای نمایش عمودی گوشی موبایل */
     @media (max-width: 540px) {
       body {
@@ -1505,19 +1691,26 @@
           </div>
 
           <div class="form-grid two-col">
-            <div class="field full-width">
+            <div class="field full-width" id="fullNameFieldWrap">
               <label for="fullName">نام و نام خانوادگی<span class="req">*</span></label>
               <input type="text" id="fullName" placeholder="مثلاً: علی رضایی" autocomplete="name" required />
             </div>
 
-            <div class="field">
+            <div class="field" id="nationalIdFieldWrap">
               <label for="nationalId">کد ملی / کد پرسنلی<span class="req">*</span></label>
               <input type="text" id="nationalId" class="ltr-input" inputmode="numeric" maxlength="12" placeholder="مثلاً: 1234567890" required />
             </div>
 
-            <div class="field">
+            <div class="field" id="regionCodeFieldWrap">
+              <label for="regionCode">کد ناحیه / منطقه<span class="req">*</span></label>
+              <input type="text" id="regionCode" class="ltr-input" inputmode="numeric" maxlength="10" placeholder="مثلاً: 1761" />
+              <div class="region-code-hint" id="regionCodeHint"></div>
+            </div>
+
+            <div class="field" id="regionFieldWrap">
               <label for="region">منطقه / ناحیه محل خدمت<span class="req">*</span></label>
-              <input type="text" id="region" placeholder="مثلاً: نجف‌آباد" required />
+              <input type="text" id="region" placeholder="مثلاً: نجف‌آباد" list="regionsDatalist" required />
+              <datalist id="regionsDatalist"></datalist>
             </div>
 
             <div class="field full-width" id="codeFieldWrap" style="display:none;">
@@ -1719,6 +1912,106 @@
               </div>
 
               <button type="button" class="btn btn-navy" id="saveTimerSettingsBtn">اعمال و ذخیره زمان و وضعیت دسترسی</button>
+            </div>
+
+            <!-- کارت ۳: انتخاب فیلدهای نمایش‌داده‌شده در صفحه کاربران -->
+            <div class="setting-card">
+              <div class="setting-card-header">
+                <div>
+                  <div class="setting-card-title">تنظیم فیلدهای نمایش‌داده‌شده در پنل کاربری</div>
+                  <div class="setting-card-desc">مشخص کنید کدام فیلدها در فرم ثبت‌نام صفحه کاربران نمایش داده شوند و از شرکت‌کننده دریافت گردند.</div>
+                </div>
+              </div>
+
+              <div class="form-grid two-col" style="margin-bottom: 12px;">
+                <div class="inline-switch-row">
+                  <span class="inline-switch-label">نام و نام خانوادگی</span>
+                  <label class="switch" title="نمایش یا مخفی کردن نام و نام خانوادگی">
+                    <input type="checkbox" id="toggleShowFullName" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="inline-switch-row">
+                  <span class="inline-switch-label">کد ملی / کد پرسنلی</span>
+                  <label class="switch" title="نمایش یا مخفی کردن کد ملی و پرسنلی">
+                    <input type="checkbox" id="toggleShowNationalId" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="inline-switch-row">
+                  <span class="inline-switch-label">منطقه / ناحیه محل خدمت</span>
+                  <label class="switch" title="نمایش یا مخفی کردن نام منطقه یا ناحیه">
+                    <input type="checkbox" id="toggleShowRegion" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="inline-switch-row">
+                  <span class="inline-switch-label">کد ناحیه / منطقه</span>
+                  <label class="switch" title="نمایش یا مخفی کردن کد ناحیه یا منطقه">
+                    <input type="checkbox" id="toggleShowRegionCode" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <p class="helper-note" style="margin-bottom: 14px;">
+                اگر فیلد <strong>کد ناحیه / منطقه</strong> روشن و فیلد <strong>منطقه / ناحیه محل خدمت</strong> خاموش باشد، کاربر فقط کد ناحیه (مثلاً ۱۷۶۱) را وارد می‌کند و نام ناحیه (نجف آباد) به‌صورت خودکار در متن گواهی و دیتابیس ثبت می‌شود.
+              </p>
+
+              <button type="button" class="btn btn-navy" id="saveFormFieldsBtn">ذخیره تنظیمات فیلدهای پنل کاربری</button>
+            </div>
+
+            <!-- کارت ۴: مدیریت کد و سقف تعداد صدور گواهی برای هر ناحیه / منطقه -->
+            <div class="setting-card featured">
+              <div class="setting-card-header">
+                <div>
+                  <div class="setting-card-title">محدودیت تعداد صدور گواهی بر اساس کد ناحیه / منطقه</div>
+                  <div class="setting-card-desc">برای هر یک از ۴۱ ناحیه و منطقه، کد اختصاصی، نام و حداکثر تعداد مجاز صدور گواهی را تعیین یا ویرایش کنید.</div>
+                </div>
+                <label class="switch" title="فعال یا غیرفعال کردن محدودیت تعداد برای نواحی و مناطق">
+                  <input type="checkbox" id="toggleRegionQuotaEnabled" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="quota-bulk-row">
+                <div class="field">
+                  <label for="bulkRegionLimitInput">سقف پیش‌فرض برای اعمال همگانی (مثلاً ۱۵ گواهی برای هر ناحیه)</label>
+                  <input type="number" id="bulkRegionLimitInput" class="ltr-input" min="0" value="15" />
+                </div>
+                <button type="button" class="btn btn-sm btn-outline" id="applyBulkRegionLimitBtn">اعمال سقف به همه مناطق</button>
+              </div>
+
+              <div class="field" style="margin-bottom: 12px;">
+                <label for="quotaExceededMessageInput">پیام نمایش‌داده‌شده هنگام تکمیل ظرفیت ناحیه / منطقه</label>
+                <input type="text" id="quotaExceededMessageInput" />
+                <p class="helper-note">می‌توانید از متغیرهای <strong>{{منطقه}}</strong>، <strong>{{کد}}</strong> و <strong>{{سقف}}</strong> در متن پیام استفاده کنید.</p>
+              </div>
+
+              <div class="quota-toolbar">
+                <input type="text" class="search-input" id="regionQuotaSearchInput" placeholder="جستجو بر اساس نام یا کد ناحیه (مثلاً ۱۷۶۱ یا نجف آباد)..." />
+                <button type="button" class="btn btn-sm btn-outline" id="addRegionQuotaBtn">+ افزودن ناحیه جدید</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="resetRegionQuotasBtn">بازگردانی ۴۱ ناحیه پیش‌فرض</button>
+              </div>
+
+              <div class="quota-list-head">
+                <span style="text-align:center;">ردیف</span>
+                <span>نام ناحیه / منطقه</span>
+                <span style="text-align:center;">کد ناحیه</span>
+                <span style="text-align:center;">سقف تعداد</span>
+                <span style="text-align:center;">مصرف / ظرفیت</span>
+                <span style="text-align:center;">حذف</span>
+              </div>
+              <div class="quota-list-wrap" id="regionQuotasList"></div>
+
+              <p class="helper-note" style="margin-bottom: 14px;">
+                عدد <strong>۰</strong> به معنی مسدود بودن صدور برای آن ناحیه است. پس از هر ویرایش روی نام، کد یا سقف مناطق، حتماً دکمه ذخیره زیر را بزنید تا در سرور مرکزی ثبت شود.
+              </p>
+
+              <button type="button" class="btn btn-navy" id="saveRegionQuotasBtn">ذخیره کدها و محدودیت‌های نواحی و مناطق</button>
             </div>
           </div>
         </div>
@@ -2105,6 +2398,50 @@
       customBg: 'govahi_najafabad_customBg_v4'
     };
 
+    const DEFAULT_REGION_QUOTAS = [
+      { name: 'اردستان', code: '1726', limit: 15 },
+      { name: 'امامزاده', code: '1787', limit: 15 },
+      { name: 'آران و بیدگل', code: '1773', limit: 15 },
+      { name: 'باغبهادران', code: '1733', limit: 15 },
+      { name: 'برخوار', code: '1724', limit: 15 },
+      { name: 'بویین میاندشت', code: '1743', limit: 15 },
+      { name: 'پیربکران', code: '1774', limit: 15 },
+      { name: 'تیران و کرون', code: '1764', limit: 15 },
+      { name: 'جرقویه سفلی', code: '1713', limit: 15 },
+      { name: 'جرقویه علیا', code: '1717', limit: 15 },
+      { name: 'چادگان', code: '1741', limit: 15 },
+      { name: 'خمینی‌شهر', code: '1766', limit: 15 },
+      { name: 'خوانسار', code: '1750', limit: 15 },
+      { name: 'خور و بیابانک', code: '1759', limit: 15 },
+      { name: 'دهاقان', code: '1737', limit: 15 },
+      { name: 'زرین‌شهر', code: '1728', limit: 15 },
+      { name: 'زواره', code: '1785', limit: 15 },
+      { name: 'سمیرم', code: '1748', limit: 15 },
+      { name: 'شاهین‌شهر', code: '1720', limit: 15 },
+      { name: 'شهرضا', code: '1735', limit: 15 },
+      { name: 'فریدن', code: '1739', limit: 15 },
+      { name: 'فریدونشهر', code: '1746', limit: 15 },
+      { name: 'فلاورجان', code: '1745', limit: 15 },
+      { name: 'فولادشهر', code: '1729', limit: 15 },
+      { name: 'کاشان', code: '1769', limit: 15 },
+      { name: 'کوهپایه', code: '1715', limit: 15 },
+      { name: 'گلپایگان', code: '1753', limit: 15 },
+      { name: 'مبارکه', code: '1731', limit: 15 },
+      { name: 'مهردشت', code: '1775', limit: 15 },
+      { name: 'میمه', code: '1722', limit: 15 },
+      { name: 'ناحیه ۱', code: '1701', limit: 15 },
+      { name: 'ناحیه ۲', code: '1702', limit: 15 },
+      { name: 'ناحیه ۳', code: '1703', limit: 15 },
+      { name: 'ناحیه ۴', code: '1704', limit: 15 },
+      { name: 'ناحیه ۵', code: '1705', limit: 15 },
+      { name: 'ناحیه ۶', code: '1730', limit: 15 },
+      { name: 'نائین', code: '1756', limit: 15 },
+      { name: 'نجف آباد', code: '1761', limit: 15 },
+      { name: 'نطنز', code: '1779', limit: 15 },
+      { name: 'هرند', code: '1781', limit: 15 },
+      { name: 'ورزنه', code: '1783', limit: 15 }
+    ];
+
     const DEFAULT_CONFIG = {
       isActive: true,
       timerEnabled: false,
@@ -2134,7 +2471,16 @@
       customBgTextTone: 'navy',
       customBgData: null,
       customSigData: null,
-      footerLogoData: null
+      footerLogoData: null,
+      // تنظیمات نمایش فیلدهای پنل کاربری و سهمیه ۴۱ ناحیه/منطقه
+      showFullNameField: true,
+      showNationalIdField: true,
+      showRegionField: true,
+      showRegionCodeField: true,
+      regionQuotaEnabled: true,
+      defaultRegionLimit: 15,
+      quotaExceededMessage: 'ظرفیت مجاز صدور گواهی برای {{منطقه}} (کد {{کد}}) به سقف {{سقف}} نفر رسیده و تکمیل شده است.',
+      regionQuotas: DEFAULT_REGION_QUOTAS.map(r => ({ ...r }))
     };
 
     /* =====================================================================
@@ -2680,8 +3026,16 @@
     const fullNameInput = document.getElementById('fullName');
     const nationalIdInput = document.getElementById('nationalId');
     const regionInput = document.getElementById('region');
+    const regionCodeInput = document.getElementById('regionCode');
+    const regionCodeHint = document.getElementById('regionCodeHint');
+    const regionsDatalist = document.getElementById('regionsDatalist');
     const attendCodeInput = document.getElementById('attendCode');
+    const fullNameFieldWrap = document.getElementById('fullNameFieldWrap');
+    const nationalIdFieldWrap = document.getElementById('nationalIdFieldWrap');
+    const regionFieldWrap = document.getElementById('regionFieldWrap');
+    const regionCodeFieldWrap = document.getElementById('regionCodeFieldWrap');
     const codeFieldWrap = document.getElementById('codeFieldWrap');
+    let draftRegionQuotas = [];
 
     /* =====================================================================
        توابع کمکی
@@ -2734,6 +3088,93 @@
       const d = new Date(ts);
       const pad = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function normalizePersianText(str) {
+      return toEnglishDigits(str)
+        .replace(/[يى]/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/\u200c/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function getActiveRegionQuotas() {
+      if (Array.isArray(siteSettings.regionQuotas) && siteSettings.regionQuotas.length > 0) {
+        return siteSettings.regionQuotas.map(item => ({
+          name: String(item && item.name ? item.name : '').trim(),
+          code: toEnglishDigits(item && item.code ? item.code : ''),
+          limit: Math.max(0, Number.isFinite(Number(item && item.limit)) ? Math.floor(Number(item.limit)) : 15)
+        }));
+      }
+      return DEFAULT_REGION_QUOTAS.map(r => ({ ...r }));
+    }
+
+    function findRegionQuotaByCode(rawCode) {
+      const code = toEnglishDigits(rawCode);
+      if (!code) return null;
+      return getActiveRegionQuotas().find(r => toEnglishDigits(r.code) === code) || null;
+    }
+
+    function findRegionQuotaByNameOrCode(rawVal) {
+      const val = String(rawVal || '').trim();
+      if (!val) return null;
+      const byCode = findRegionQuotaByCode(val);
+      if (byCode) return byCode;
+      const norm = normalizePersianText(val);
+      return getActiveRegionQuotas().find(r => normalizePersianText(r.name) === norm) || null;
+    }
+
+    function formatQuotaExceededMessage(regionName, regionCode, limitVal) {
+      const tpl = siteSettings.quotaExceededMessage || DEFAULT_CONFIG.quotaExceededMessage;
+      return tpl
+        .replace(/\{\{منطقه\}\}/g, regionName || '-')
+        .replace(/\{\{کد\}\}/g, toPersianDigits(regionCode || '-'))
+        .replace(/\{\{سقف\}\}/g, toPersianDigits(limitVal != null ? limitVal : 0));
+    }
+
+    function syncRegionCodeHintUI() {
+      if (!regionCodeInput || !regionCodeHint) return;
+      const showRegionCode = siteSettings.showRegionCodeField !== false;
+      const quotaEnabled = Boolean(siteSettings.regionQuotaEnabled);
+      const val = toEnglishDigits(regionCodeInput.value);
+
+      if (!showRegionCode) {
+        regionCodeHint.className = 'region-code-hint';
+        regionCodeHint.textContent = '';
+        return;
+      }
+
+      if (!val) {
+        regionCodeHint.className = 'region-code-hint';
+        regionCodeHint.textContent = '';
+        if (quotaEnabled && regionInput.readOnly) {
+          regionInput.value = '';
+        }
+        return;
+      }
+
+      const matched = findRegionQuotaByCode(val);
+      if (matched) {
+        regionCodeHint.className = 'region-code-hint ok';
+        regionCodeHint.textContent = `✓ ناحیه / منطقه شناسایی‌شده: ${matched.name}`;
+        if (quotaEnabled || siteSettings.showRegionField === false || !regionInput.value.trim() || regionInput.dataset.autoFilled === '1') {
+          regionInput.value = matched.name;
+          regionInput.dataset.autoFilled = '1';
+        }
+      } else {
+        if (val.length >= 3) {
+          regionCodeHint.className = 'region-code-hint err';
+          regionCodeHint.textContent = '✕ کد ناحیه واردشده در فهرست مناطق مجاز یافت نشد.';
+        } else {
+          regionCodeHint.className = 'region-code-hint';
+          regionCodeHint.textContent = '';
+        }
+        if (quotaEnabled && regionInput.readOnly) {
+          regionInput.value = '';
+        }
+      }
     }
 
     function escapeHtml(str) {
@@ -2940,6 +3381,42 @@
 
     function updateUserAccessUI() {
       syncPublicHeader();
+
+      const showFullName = siteSettings.showFullNameField !== false;
+      const showNationalId = siteSettings.showNationalIdField !== false;
+      const showRegion = siteSettings.showRegionField !== false;
+      const showRegionCode = siteSettings.showRegionCodeField !== false;
+      const quotaEnabled = Boolean(siteSettings.regionQuotaEnabled);
+
+      fullNameFieldWrap.style.display = showFullName ? 'flex' : 'none';
+      fullNameInput.required = showFullName;
+
+      nationalIdFieldWrap.style.display = showNationalId ? 'flex' : 'none';
+      nationalIdInput.required = showNationalId;
+
+      regionCodeFieldWrap.style.display = showRegionCode ? 'flex' : 'none';
+      regionCodeInput.required = showRegionCode;
+
+      regionFieldWrap.style.display = showRegion ? 'flex' : 'none';
+      regionInput.required = showRegion;
+
+      if (showRegion && showRegionCode && quotaEnabled) {
+        regionInput.readOnly = true;
+        regionInput.placeholder = 'تکمیل خودکار با وارد کردن کد ناحیه';
+      } else {
+        regionInput.readOnly = false;
+        regionInput.placeholder = showRegionCode ? 'مثلاً: نجف آباد' : 'نام یا کد منطقه / ناحیه (مثلاً: نجف آباد)';
+      }
+
+      if (regionsDatalist) {
+        const list = getActiveRegionQuotas();
+        const sig = list.map(r => r.name).join('|');
+        if (regionsDatalist.dataset.sig !== sig) {
+          regionsDatalist.innerHTML = list.map(r => `<option value="${escapeHtml(r.name)}"></option>`).join('');
+          regionsDatalist.dataset.sig = sig;
+        }
+      }
+      syncRegionCodeHintUI();
 
       if (siteSettings.attendanceCode && siteSettings.attendanceCode.trim().length > 0) {
         codeFieldWrap.style.display = 'flex';
@@ -3660,7 +4137,10 @@
       targetCtx.font = '700 29px Vazirmatn, Tahoma, Arial, sans-serif';
       targetCtx.fillText(greetingLine, rightMargin, 344);
 
-      const persianId = ltrIsolate(toPersianDigits(nationalId));
+      const safeNameVal = (name && name !== '-') ? name : '';
+      const safeNidVal = (nationalId && nationalId !== '-') ? nationalId : '';
+      const safeRegionVal = (region && region !== '-') ? region : '';
+      const persianId = safeNidVal ? ltrIsolate(toPersianDigits(safeNidVal)) : '';
       const persianDate = ltrIsolate(letterDate);
 
       const bodySegments = [];
@@ -3668,11 +4148,11 @@
       for (const part of parts) {
         if (!part) continue;
         if (part === '{{نام}}') {
-          bodySegments.push({ text: name, highlight: true });
+          bodySegments.push({ text: safeNameVal, highlight: Boolean(safeNameVal) });
         } else if (part === '{{کد_ملی}}') {
-          bodySegments.push({ text: persianId, highlight: true });
+          bodySegments.push({ text: persianId, highlight: Boolean(persianId) });
         } else if (part === '{{منطقه}}') {
-          bodySegments.push({ text: region, highlight: true });
+          bodySegments.push({ text: safeRegionVal, highlight: Boolean(safeRegionVal) });
         } else if (part === '{{تاریخ}}') {
           bodySegments.push({ text: persianDate, highlight: false });
         } else {
@@ -3780,31 +4260,45 @@
       const generateBtn = document.getElementById('generateBtn');
       const originalBtnText = 'صدور و نمایش گواهی حضور';
 
-      const name = fullNameInput.value.trim();
-      const nid = toEnglishDigits(nationalIdInput.value);
-      const region = regionInput.value.trim();
+      const showFullName = siteSettings.showFullNameField !== false;
+      const showNationalId = siteSettings.showNationalIdField !== false;
+      const showRegion = siteSettings.showRegionField !== false;
+      const showRegionCode = siteSettings.showRegionCodeField !== false;
+
+      const name = showFullName ? fullNameInput.value.trim() : '';
+      const nid = showNationalId ? toEnglishDigits(nationalIdInput.value) : '';
+      const enteredRegion = showRegion ? regionInput.value.trim() : '';
+      const enteredRegionCode = showRegionCode ? toEnglishDigits(regionCodeInput.value) : '';
       const code = toEnglishDigits(attendCodeInput.value);
 
-      if (name.length < 3) {
+      if (showFullName && name.length < 3) {
         showError('لطفاً نام و نام خانوادگی خود را به‌صورت کامل وارد کنید.');
         fullNameInput.focus();
         return;
       }
 
-      if (!/^\d{6,12}$/.test(nid)) {
+      if (showNationalId && !/^\d{6,12}$/.test(nid)) {
         showError('لطفاً کد ملی یا کد پرسنلی معتبر (فقط عدد، ۶ تا ۱۲ رقم) وارد کنید.');
         nationalIdInput.focus();
         return;
       }
 
-      if (region.length < 2) {
+      if (showRegionCode && !enteredRegionCode) {
+        showError('لطفاً کد ناحیه / منطقه محل خدمت خود را وارد کنید.');
+        regionCodeInput.focus();
+        return;
+      }
+
+      if (!showRegionCode && showRegion && enteredRegion.length < 2) {
         showError('لطفاً نام منطقه یا ناحیه محل خدمت خود را وارد کنید.');
         regionInput.focus();
         return;
       }
 
       generateBtn.disabled = true;
-      generateBtn.textContent = 'در حال ثبت اطلاعات و صدور گواهی...';
+      generateBtn.textContent = 'در حال بررسی ظرفیت، ثبت اطلاعات و صدور گواهی...';
+
+      let matchedQuota = null;
 
       try {
         try {
@@ -3817,6 +4311,46 @@
           return;
         }
 
+        const latestShowRegion = siteSettings.showRegionField !== false;
+        const latestShowRegionCode = siteSettings.showRegionCodeField !== false;
+        const quotaEnabled = Boolean(siteSettings.regionQuotaEnabled);
+
+        let finalRegion = enteredRegion;
+
+        if (latestShowRegionCode) {
+          matchedQuota = findRegionQuotaByCode(enteredRegionCode);
+          if (!matchedQuota) {
+            showError('کد ناحیه / منطقه واردشده در فهرست مناطق مجاز وجود ندارد. لطفاً کد معتبر ناحیه خود را وارد کنید.');
+            regionCodeInput.focus();
+            return;
+          }
+          if (quotaEnabled || !latestShowRegion || !finalRegion) {
+            finalRegion = matchedQuota.name;
+          }
+          if (latestShowRegion) {
+            regionInput.value = finalRegion;
+          }
+        } else if (latestShowRegion) {
+          matchedQuota = findRegionQuotaByNameOrCode(enteredRegion);
+          if (quotaEnabled) {
+            if (!matchedQuota) {
+              showError('نام یا کد منطقه / ناحیه واردشده در فهرست مناطق مجاز قرار ندارد. لطفاً از لیست مناطق مجاز انتخاب کنید.');
+              regionInput.focus();
+              return;
+            }
+            finalRegion = matchedQuota.name;
+          } else if (matchedQuota && /^\d+$/.test(toEnglishDigits(enteredRegion))) {
+            finalRegion = matchedQuota.name;
+          }
+        } else {
+          finalRegion = '';
+        }
+
+        if (quotaEnabled && matchedQuota && Number(matchedQuota.limit) <= 0) {
+          showError(formatQuotaExceededMessage(matchedQuota.name, matchedQuota.code, matchedQuota.limit));
+          return;
+        }
+
         const requiredCode = toEnglishDigits(siteSettings.attendanceCode || '');
         if (requiredCode && code !== requiredCode) {
           showError('کد حضور واردشده صحیح نیست. لطفاً کدی که در وبینار اعلام شده را دقیق وارد کنید.');
@@ -3825,11 +4359,14 @@
         }
 
         const nowTs = Date.now();
+        const dbName = name || '-';
+        const dbNid = nid || '-';
+        const dbRegion = finalRegion || '-';
         const regRecord = {
           id: 'reg_' + nowTs + '_' + Math.random().toString(36).slice(2, 7),
-          fullName: name,
-          nationalId: nid,
-          region: region,
+          fullName: dbName,
+          nationalId: dbNid,
+          region: dbRegion,
           timestamp: nowTs,
           persianDateTime: formatPersianDateTime(nowTs),
           downloadedPng: false,
@@ -3838,23 +4375,48 @@
 
         await supabaseRpc('register_participant', {
           p_id: regRecord.id,
-          p_full_name: name,
-          p_national_id: nid,
-          p_region: region,
+          p_full_name: dbName,
+          p_national_id: dbNid,
+          p_region: dbRegion,
           p_persian_date_time: regRecord.persianDateTime
         });
 
         currentGeneratedRegId = regRecord.id;
-        await drawUserCertificate(name, nid, region);
+        await drawUserCertificate(name, nid, finalRegion);
         currentCertPreviewed = true;
         updateUserAccessUI();
       } catch (err) {
-        showError('خطا در ارتباط با سرور مرکزی. لطفاً اتصال اینترنت خود را بررسی کرده و مجدداً تلاش کنید.');
+        const errMsg = String(err && err.message ? err.message : '');
+        if (errMsg.includes('REGION_QUOTA_EXCEEDED')) {
+          let rName = matchedQuota ? matchedQuota.name : (enteredRegion || '');
+          let rCode = matchedQuota ? matchedQuota.code : enteredRegionCode;
+          let rLimit = matchedQuota ? matchedQuota.limit : (siteSettings.defaultRegionLimit || 15);
+          const m = errMsg.match(/REGION_QUOTA_EXCEEDED\|([^|"\\]+)\|(\d+)/);
+          if (m) {
+            rName = m[1];
+            rLimit = Number(m[2]);
+            const foundByName = findRegionQuotaByNameOrCode(rName);
+            if (foundByName) rCode = foundByName.code;
+          }
+          showError(formatQuotaExceededMessage(rName, rCode, rLimit));
+        } else if (errMsg.includes('REGION_NOT_ALLOWED')) {
+          showError('ناحیه / منطقه واردشده در فهرست مناطق مجاز برای دریافت گواهی وجود ندارد.');
+        } else {
+          showError('خطا در ارتباط با سرور مرکزی. لطفاً اتصال اینترنت خود را بررسی کرده و مجدداً تلاش کنید.');
+        }
       } finally {
         generateBtn.disabled = false;
         generateBtn.textContent = originalBtnText;
       }
     }
+
+    regionCodeInput.addEventListener('input', () => {
+      syncRegionCodeHintUI();
+    });
+
+    regionInput.addEventListener('input', () => {
+      regionInput.dataset.autoFilled = '0';
+    });
 
     certForm.addEventListener('submit', handleGenerate);
 
@@ -3977,6 +4539,7 @@
         setAdminDbBadge(true);
         renderAdminKPIs();
         renderParticipantsList();
+        renderRegionQuotasList();
       } catch (e) {
         setAdminDbBadge(false);
         tbody.innerHTML = '<tr><td colspan="7" class="empty-row" style="color:var(--danger);">خطا در دریافت لیست از سرور. دکمه به‌روزرسانی لیست را بزنید.</td></tr>';
@@ -4157,6 +4720,7 @@
             participants = participants.filter(r => r.id !== id);
             renderAdminKPIs();
             renderParticipantsList();
+            renderRegionQuotasList();
             showToast('رکورد با موفقیت از دیتابیس حذف شد.', 'success');
           } catch (e) {
             showToast('خطا در حذف رکورد از سرور.', 'error');
@@ -4165,14 +4729,100 @@
       );
     };
 
+    function buildRegionUsageMap() {
+      const byNormName = new Map();
+      for (const p of participants) {
+        const key = normalizePersianText(p && p.region ? p.region : '');
+        if (!key || key === '-') continue;
+        byNormName.set(key, (byNormName.get(key) || 0) + 1);
+      }
+      return byNormName;
+    }
+
+    function renderRegionQuotasList() {
+      const container = document.getElementById('regionQuotasList');
+      if (!container) return;
+
+      const searchEl = document.getElementById('regionQuotaSearchInput');
+      const query = (searchEl ? searchEl.value : '').trim();
+      const qNorm = normalizePersianText(query);
+      const qEng = toEnglishDigits(query);
+      const usageMap = buildRegionUsageMap();
+
+      const indexed = draftRegionQuotas.map((item, idx) => ({ item, idx }));
+      const filtered = indexed.filter(({ item }) => {
+        if (!query) return true;
+        return (
+          normalizePersianText(item.name).includes(qNorm) ||
+          toEnglishDigits(item.code).includes(qEng)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:22px; font-size:13.5px;">هیچ ناحیه یا منطقه‌ای با این جستجو یافت نشد.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, idx }, visualIdx) => {
+        const usedByName = usageMap.get(normalizePersianText(item.name)) || 0;
+        const usedByCode = item.code ? (usageMap.get(normalizePersianText(item.code)) || 0) : 0;
+        const used = usedByName + (normalizePersianText(item.name) === normalizePersianText(item.code) ? 0 : usedByCode);
+        const lim = Math.max(0, Number.isFinite(Number(item.limit)) ? Math.floor(Number(item.limit)) : 0);
+
+        let badgeClass = 'badge-green';
+        if (lim === 0 || used >= lim) {
+          badgeClass = 'badge-red';
+        } else if (used >= Math.ceil(lim * 0.8)) {
+          badgeClass = 'badge-gold';
+        }
+
+        return `
+          <div class="quota-item-row" data-row-idx="${idx}">
+            <div class="quota-row-num">${toPersianDigits(visualIdx + 1)}</div>
+            <div class="quota-cell-name">
+              <span class="quota-mobile-label">نام ناحیه / منطقه</span>
+              <input type="text" data-q-idx="${idx}" data-q-field="name" value="${escapeHtml(item.name)}" placeholder="نام ناحیه / منطقه" />
+            </div>
+            <div>
+              <span class="quota-mobile-label">کد ناحیه</span>
+              <input type="text" class="ltr-input" inputmode="numeric" data-q-idx="${idx}" data-q-field="code" value="${escapeHtml(item.code)}" placeholder="کد" />
+            </div>
+            <div>
+              <span class="quota-mobile-label">سقف تعداد</span>
+              <input type="number" class="ltr-input" min="0" data-q-idx="${idx}" data-q-field="limit" value="${lim}" />
+            </div>
+            <div class="quota-usage-cell">
+              <span class="badge ${badgeClass}" title="تعداد صادرشده / سقف مجاز">${toPersianDigits(used)} / ${toPersianDigits(lim)}</span>
+            </div>
+            <div class="quota-del-cell" style="text-align:center;">
+              <button type="button" class="quota-del-btn" data-q-del="${idx}" title="حذف این ناحیه">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function populateSettingsForms() {
-      // تب زمان‌بندی
+      // تب زمان‌بندی و دسترسی
       document.getElementById('toggleIsActive').checked = Boolean(siteSettings.isActive);
       document.getElementById('closedMessageInput').value = siteSettings.closedMessage || '';
       document.getElementById('toggleTimerEnabled').checked = Boolean(siteSettings.timerEnabled);
       document.getElementById('expiredMessageInput').value = siteSettings.expiredMessage || '';
       document.getElementById('deadlineDatetimeInput').value = siteSettings.deadline ? toDatetimeLocalValue(siteSettings.deadline) : '';
       document.getElementById('shamsiDeadlinePreview').textContent = siteSettings.deadline ? formatPersianDateTime(siteSettings.deadline) : 'تنظیم نشده';
+
+      // فیلدهای پنل کاربری
+      document.getElementById('toggleShowFullName').checked = siteSettings.showFullNameField !== false;
+      document.getElementById('toggleShowNationalId').checked = siteSettings.showNationalIdField !== false;
+      document.getElementById('toggleShowRegion').checked = siteSettings.showRegionField !== false;
+      document.getElementById('toggleShowRegionCode').checked = siteSettings.showRegionCodeField !== false;
+
+      // کد و محدودیت نواحی و مناطق
+      document.getElementById('toggleRegionQuotaEnabled').checked = Boolean(siteSettings.regionQuotaEnabled);
+      document.getElementById('bulkRegionLimitInput').value = Number.isFinite(Number(siteSettings.defaultRegionLimit)) ? Number(siteSettings.defaultRegionLimit) : 15;
+      document.getElementById('quotaExceededMessageInput').value = siteSettings.quotaExceededMessage || DEFAULT_CONFIG.quotaExceededMessage;
+      draftRegionQuotas = getActiveRegionQuotas().map(r => ({ ...r }));
+      renderRegionQuotasList();
 
       // تب تنظیمات: طرح و پس‌زمینه سفارشی
       draftCertTheme = siteSettings.certTheme || 'classic-navy';
@@ -4438,6 +5088,7 @@
             visibleLimit = 100;
             renderAdminKPIs();
             renderParticipantsList();
+            renderRegionQuotasList();
             showToast('کل لیست از دیتابیس مرکزی پاک‌سازی شد.', 'success');
           } catch (e) {
             showToast('خطا در پاک‌سازی لیست از سرور.', 'error');
@@ -4504,6 +5155,152 @@
         expiredMessage: document.getElementById('expiredMessageInput').value.trim() || DEFAULT_CONFIG.expiredMessage
       };
       await saveSettingsToServer(nextSettings, 'تنظیمات زمان‌بندی و دسترسی در سرور ذخیره شد.');
+    });
+
+    // ذخیره تنظیمات فیلدهای نمایش‌داده‌شده در پنل کاربری
+    document.getElementById('saveFormFieldsBtn').addEventListener('click', async () => {
+      const nextSettings = {
+        ...siteSettings,
+        showFullNameField: document.getElementById('toggleShowFullName').checked,
+        showNationalIdField: document.getElementById('toggleShowNationalId').checked,
+        showRegionField: document.getElementById('toggleShowRegion').checked,
+        showRegionCodeField: document.getElementById('toggleShowRegionCode').checked
+      };
+      await saveSettingsToServer(nextSettings, 'تنظیمات فیلدهای پنل کاربری در سرور ذخیره شد.');
+    });
+
+    // جستجو و ویرایش زنده در لیست ۴۱ ناحیه و منطقه
+    document.getElementById('regionQuotaSearchInput').addEventListener('input', () => {
+      renderRegionQuotasList();
+    });
+
+    document.getElementById('regionQuotasList').addEventListener('input', (e) => {
+      const target = e.target;
+      if (!target || target.dataset.qIdx === undefined) return;
+      const idx = Number(target.dataset.qIdx);
+      const field = target.dataset.qField;
+      if (!draftRegionQuotas[idx]) return;
+
+      if (field === 'name') {
+        draftRegionQuotas[idx].name = target.value;
+      } else if (field === 'code') {
+        draftRegionQuotas[idx].code = toEnglishDigits(target.value);
+      } else if (field === 'limit') {
+        const num = Number(toEnglishDigits(target.value));
+        draftRegionQuotas[idx].limit = Number.isFinite(num) && num >= 0 ? Math.floor(num) : 0;
+        // به‌روزرسانی آنی بج مصرف در همان ردیف بدون از دست رفتن فوکوس
+        const row = target.closest('.quota-item-row');
+        if (row) {
+          const badge = row.querySelector('.quota-usage-cell .badge');
+          if (badge) {
+            const usageMap = buildRegionUsageMap();
+            const item = draftRegionQuotas[idx];
+            const used = (usageMap.get(normalizePersianText(item.name)) || 0) +
+              (item.code && normalizePersianText(item.name) !== normalizePersianText(item.code)
+                ? (usageMap.get(normalizePersianText(item.code)) || 0)
+                : 0);
+            const lim = item.limit;
+            badge.textContent = `${toPersianDigits(used)} / ${toPersianDigits(lim)}`;
+            badge.className = 'badge ' + (lim === 0 || used >= lim ? 'badge-red' : (used >= Math.ceil(lim * 0.8) ? 'badge-gold' : 'badge-green'));
+          }
+        }
+      }
+    });
+
+    document.getElementById('regionQuotasList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-q-del]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.qDel);
+      const item = draftRegionQuotas[idx];
+      if (!item) return;
+      openConfirmModal(
+        'حذف ناحیه / منطقه',
+        `آیا از حذف «${item.name || 'ردیف بدون نام'}» (کد ${toPersianDigits(item.code || '-')}) از فهرست مناطق مطمئن هستید؟`,
+        () => {
+          draftRegionQuotas.splice(idx, 1);
+          renderRegionQuotasList();
+          showToast('ناحیه از لیست پیش‌نویس حذف شد. برای اعمال نهایی دکمه ذخیره را بزنید.');
+        }
+      );
+    });
+
+    document.getElementById('applyBulkRegionLimitBtn').addEventListener('click', () => {
+      const lim = Number(toEnglishDigits(document.getElementById('bulkRegionLimitInput').value));
+      if (!Number.isFinite(lim) || lim < 0) {
+        showToast('لطفاً یک عدد معتبر (۰ یا بزرگ‌تر) وارد کنید.', 'error');
+        return;
+      }
+      const cleanLim = Math.floor(lim);
+      draftRegionQuotas = draftRegionQuotas.map(r => ({ ...r, limit: cleanLim }));
+      renderRegionQuotasList();
+      showToast(`سقف ${toPersianDigits(cleanLim)} گواهی به تمام ${toPersianDigits(draftRegionQuotas.length)} منطقه اعمال شد. برای ثبت نهایی دکمه ذخیره را بزنید.`, 'success');
+    });
+
+    document.getElementById('addRegionQuotaBtn').addEventListener('click', () => {
+      const defLim = Number(toEnglishDigits(document.getElementById('bulkRegionLimitInput').value));
+      const cleanLim = Number.isFinite(defLim) && defLim >= 0 ? Math.floor(defLim) : 15;
+      draftRegionQuotas.unshift({ name: '', code: '', limit: cleanLim });
+      document.getElementById('regionQuotaSearchInput').value = '';
+      renderRegionQuotasList();
+      const firstInput = document.querySelector('#regionQuotasList input[data-q-idx="0"][data-q-field="name"]');
+      if (firstInput) firstInput.focus();
+      showToast('ردیف جدید در بالای لیست اضافه شد. نام، کد و سقف را وارد کرده و ذخیره کنید.');
+    });
+
+    document.getElementById('resetRegionQuotasBtn').addEventListener('click', () => {
+      openConfirmModal(
+        'بازگردانی ۴۱ ناحیه و منطقه پیش‌فرض',
+        'آیا می‌خواهید فهرست ۴۱ ناحیه و منطقه به حالت پیش‌فرض (با سقف تعیین‌شده در کادر بالا) بازگردانده شود؟',
+        () => {
+          const defLim = Number(toEnglishDigits(document.getElementById('bulkRegionLimitInput').value));
+          const cleanLim = Number.isFinite(defLim) && defLim >= 0 ? Math.floor(defLim) : 15;
+          draftRegionQuotas = DEFAULT_REGION_QUOTAS.map(r => ({ ...r, limit: cleanLim }));
+          document.getElementById('regionQuotaSearchInput').value = '';
+          renderRegionQuotasList();
+          showToast('۴۱ ناحیه پیش‌فرض بارگذاری شد. برای ثبت نهایی دکمه ذخیره را بزنید.', 'success');
+        }
+      );
+    });
+
+    document.getElementById('saveRegionQuotasBtn').addEventListener('click', async () => {
+      const cleaned = [];
+      const seenCodes = new Set();
+
+      for (let i = 0; i < draftRegionQuotas.length; i++) {
+        const r = draftRegionQuotas[i];
+        const name = String(r.name || '').trim();
+        const code = toEnglishDigits(r.code || '');
+        const lim = Number.isFinite(Number(r.limit)) && Number(r.limit) >= 0 ? Math.floor(Number(r.limit)) : 0;
+
+        if (!name || !code) {
+          showToast(`در ردیف ${toPersianDigits(i + 1)}، نام ناحیه و کد ناحیه نمی‌توانند خالی باشند.`, 'error');
+          return;
+        }
+        if (seenCodes.has(code)) {
+          showToast(`کد ناحیه «${toPersianDigits(code)}» تکراری است. لطفاً کدهای تکراری را اصلاح کنید.`, 'error');
+          return;
+        }
+        seenCodes.add(code);
+        cleaned.push({ name, code, limit: lim });
+      }
+
+      const defLimVal = Number(toEnglishDigits(document.getElementById('bulkRegionLimitInput').value));
+      const defaultRegionLimit = Number.isFinite(defLimVal) && defLimVal >= 0 ? Math.floor(defLimVal) : 15;
+      const quotaExceededMessage = document.getElementById('quotaExceededMessageInput').value.trim() || DEFAULT_CONFIG.quotaExceededMessage;
+
+      const nextSettings = {
+        ...siteSettings,
+        regionQuotaEnabled: document.getElementById('toggleRegionQuotaEnabled').checked,
+        defaultRegionLimit,
+        quotaExceededMessage,
+        regionQuotas: cleaned
+      };
+
+      const ok = await saveSettingsToServer(nextSettings, 'کدها و محدودیت‌های نواحی و مناطق با موفقیت در سرور ذخیره شد.');
+      if (ok) {
+        draftRegionQuotas = cleaned.map(r => ({ ...r }));
+        renderRegionQuotasList();
+      }
     });
 
     // رویدادهای بارگذاری و تنظیم پس‌زمینه سفارشی گواهی
@@ -4773,15 +5570,20 @@
       const urlName = params.get('name');
       const urlNid = params.get('nid');
       const urlRegion = params.get('region');
+      const urlRegionCode = params.get('regionCode');
       const urlCode = params.get('code');
 
       if (urlName) fullNameInput.value = urlName;
       if (urlNid) nationalIdInput.value = urlNid;
+      if (urlRegionCode) {
+        regionCodeInput.value = urlRegionCode;
+        syncRegionCodeHintUI();
+      }
       if (urlRegion) regionInput.value = urlRegion;
       if (urlCode) attendCodeInput.value = urlCode;
 
       const reqCode = toEnglishDigits(siteSettings.attendanceCode || '');
-      if (urlName && urlNid && urlRegion && (!reqCode || toEnglishDigits(urlCode) === reqCode)) {
+      if (urlName && urlNid && (urlRegion || urlRegionCode) && (!reqCode || toEnglishDigits(urlCode) === reqCode)) {
         handleGenerate();
       }
     }
