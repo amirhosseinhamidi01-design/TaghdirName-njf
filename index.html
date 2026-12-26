@@ -1559,6 +1559,174 @@
       }
     }
 
+    /* کادر تعاملی و قابل کشیدن محدوده متن روی پیش‌نمایش گواهی */
+    .layout-adjust-box {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .layout-adjust-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .layout-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .preview-stage {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .preview-box-overlay {
+      position: absolute;
+      inset: 0;
+      direction: ltr;
+      pointer-events: none;
+      z-index: 5;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .preview-box-overlay.hidden {
+      display: none;
+    }
+
+    .preview-safe-rect {
+      position: absolute;
+      border: 2.5px dashed #1D4ED8;
+      background: rgba(37, 99, 235, 0.06);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.22);
+      pointer-events: auto;
+      cursor: move;
+      touch-action: none;
+      transition: border-color 0.12s;
+    }
+
+    .preview-safe-rect.dragging {
+      border-color: #D97706;
+      background: rgba(217, 119, 6, 0.09);
+    }
+
+    .preview-safe-label {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      direction: rtl;
+      background: rgba(27, 54, 93, 0.88);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .drag-handle {
+      position: absolute;
+      background: #FFFFFF;
+      border: 2.5px solid #1D4ED8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+      touch-action: none;
+      z-index: 6;
+    }
+
+    .preview-safe-rect.dragging .drag-handle {
+      border-color: #D97706;
+    }
+
+    /* دستگیره‌های ۴ ضلع (بالا، پایین، چپ، راست) */
+    .drag-handle.edge-n,
+    .drag-handle.edge-s {
+      width: 44px;
+      height: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      cursor: ns-resize;
+    }
+    .drag-handle.edge-n { top: -7px; }
+    .drag-handle.edge-s { bottom: -7px; }
+
+    .drag-handle.edge-w,
+    .drag-handle.edge-e {
+      width: 12px;
+      height: 44px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      cursor: ew-resize;
+    }
+    .drag-handle.edge-w { left: -7px; }
+    .drag-handle.edge-e { right: -7px; }
+
+    /* دستگیره‌های ۴ گوشه */
+    .drag-handle.corner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border-color: #FFFFFF;
+    }
+    .drag-handle.corner-nw { top: -8px; left: -8px; cursor: nwse-resize; }
+    .drag-handle.corner-ne { top: -8px; right: -8px; cursor: nesw-resize; }
+    .drag-handle.corner-sw { bottom: -8px; left: -8px; cursor: nesw-resize; }
+    .drag-handle.corner-se { bottom: -8px; right: -8px; cursor: nwse-resize; }
+
+    .preview-toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .preview-guide-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      background: var(--navy-soft);
+      border: 1px solid #BFDBFE;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .preview-guide-check input {
+      accent-color: var(--navy);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 540px) {
+      .drag-handle.edge-n, .drag-handle.edge-s { width: 38px; height: 14px; }
+      .drag-handle.edge-w, .drag-handle.edge-e { width: 14px; height: 38px; }
+      .drag-handle.corner { width: 18px; height: 18px; }
+      .preview-safe-label { font-size: 10px; padding: 2px 7px; }
+    }
+
     /* بهینه‌سازی دقیق برای نمایش عمودی گوشی موبایل */
     @media (max-width: 540px) {
       body {
@@ -2079,6 +2247,30 @@
                     </div>
                     <input type="range" id="customBgOverlayInput" min="0" max="80" value="0" />
                   </div>
+
+                  <div class="range-field" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>بزرگ‌نمایی / اندازه تصویر پس‌زمینه</span>
+                      <span id="customBgScaleVal">۱۰۰٪</span>
+                    </div>
+                    <input type="range" id="customBgScaleInput" min="60" max="150" value="100" />
+                  </div>
+
+                  <div class="range-field" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>جابجایی افقی تصویر (چپ و راست)</span>
+                      <span id="customBgOffsetXVal">۰</span>
+                    </div>
+                    <input type="range" id="customBgOffsetXInput" min="-250" max="250" value="0" />
+                  </div>
+
+                  <div class="range-field full-width" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>جابجایی عمودی تصویر (بالا و پایین)</span>
+                      <span id="customBgOffsetYVal">۰</span>
+                    </div>
+                    <input type="range" id="customBgOffsetYInput" min="-200" max="200" value="0" />
+                  </div>
                 </div>
 
                 <button type="button" class="btn btn-sm btn-danger" id="clearCustomBgBtn" style="width:100%; display:none;">
@@ -2086,16 +2278,95 @@
                 </button>
               </div>
 
-              <div style="margin-bottom: 14px;">
-                <button type="button" class="btn btn-navy" id="saveThemeSettingsBtn">ذخیره طرح و ظاهر گواهی</button>
+              <!-- تنظیم دستی کادر و محدوده قرارگیری متن‌ها روی گواهی -->
+              <div class="layout-adjust-box">
+                <div class="layout-adjust-header">
+                  <div>
+                    <div style="font-size: 14px; font-weight: 800; color: var(--navy);">تنظیم دستی کادر و محدوده متن‌ها (بالا، پایین، چپ و راست)</div>
+                    <div class="helper-note" style="margin-top:2px;">می‌توانید لبه‌ها و گوشه‌های کادر نقطه‌چین روی پیش‌نمایش پایین را مستقیماً با موس یا لمس بکشید، یا با اسلایدرهای زیر دقیق تنظیم کنید.</div>
+                  </div>
+                </div>
+
+                <div class="layout-preset-row">
+                  <button type="button" class="quick-chip" id="presetOrnateFrameBtn">تنظیم سریع برای پس‌زمینه حاشیه‌دار</button>
+                  <button type="button" class="quick-chip" id="resetLayoutFrameBtn">بازگردانی کادر و تصویر به پیش‌فرض</button>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="range-field" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>فاصله کادر از بالا</span>
+                      <span id="contentPadTopVal">۱۲۰</span>
+                    </div>
+                    <input type="range" id="contentPadTopInput" min="40" max="360" value="120" />
+                  </div>
+
+                  <div class="range-field" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>فاصله کادر از پایین</span>
+                      <span id="contentPadBottomVal">۹۰</span>
+                    </div>
+                    <input type="range" id="contentPadBottomInput" min="40" max="360" value="90" />
+                  </div>
+
+                  <div class="range-field" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>فاصله کادر از راست</span>
+                      <span id="contentPadRightVal">۱۲۵</span>
+                    </div>
+                    <input type="range" id="contentPadRightInput" min="40" max="420" value="125" />
+                  </div>
+
+                  <div class="range-field" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>فاصله کادر از چپ</span>
+                      <span id="contentPadLeftVal">۱۲۵</span>
+                    </div>
+                    <input type="range" id="contentPadLeftInput" min="40" max="420" value="125" />
+                  </div>
+
+                  <div class="range-field full-width" style="margin-bottom: 0;">
+                    <div class="range-header">
+                      <span>اندازه کلی متن‌ها داخل کادر</span>
+                      <span id="contentTextScaleVal">۱۰۰٪</span>
+                    </div>
+                    <input type="range" id="contentTextScaleInput" min="70" max="115" value="100" />
+                  </div>
+                </div>
               </div>
 
-              <!-- پیش‌نمایش زنده گواهی دقیقاً زیر انتخاب طرح و پس‌زمینه -->
+              <div style="margin-bottom: 14px;">
+                <button type="button" class="btn btn-navy" id="saveThemeSettingsBtn">ذخیره طرح، کادر و ظاهر گواهی</button>
+              </div>
+
+              <!-- پیش‌نمایش زنده گواهی دقیقاً زیر انتخاب طرح و پس‌زمینه + کادر قابل کشیدن -->
               <div class="field">
-                <label style="margin-bottom: 4px;">پیش‌نمایش زنده گواهی (با مشخصات نمونه: علی رضایی):</label>
-                <div class="preview-wrap" style="margin-bottom: 0;">
-                  <canvas id="adminPreviewCanvas" width="1600" height="1131"></canvas>
+                <div class="preview-toolbar-row">
+                  <label style="margin: 0;">پیش‌نمایش زنده گواهی (دستگیره‌های کادر را بکشید):</label>
+                  <label class="preview-guide-check">
+                    <input type="checkbox" id="togglePreviewGuideBox" checked />
+                    <span>نمایش کادر قابل کشیدن</span>
+                  </label>
                 </div>
+                <div class="preview-wrap" style="margin-bottom: 0;">
+                  <div class="preview-stage" id="adminPreviewStage">
+                    <canvas id="adminPreviewCanvas" width="1600" height="1131"></canvas>
+                    <div class="preview-box-overlay" id="previewBoxOverlay">
+                      <div class="preview-safe-rect" id="previewSafeRect" data-drag-mode="move">
+                        <span class="preview-safe-label" id="previewSafeLabel">محدوده متن‌ها (لبه‌ها را بکشید)</span>
+                        <div class="drag-handle edge-n" data-drag-mode="n" title="کشیدن لبه بالا"></div>
+                        <div class="drag-handle edge-s" data-drag-mode="s" title="کشیدن لبه پایین"></div>
+                        <div class="drag-handle edge-w" data-drag-mode="w" title="کشیدن لبه چپ"></div>
+                        <div class="drag-handle edge-e" data-drag-mode="e" title="کشیدن لبه راست"></div>
+                        <div class="drag-handle corner corner-nw" data-drag-mode="nw" title="کشیدن گوشه بالا-چپ"></div>
+                        <div class="drag-handle corner corner-ne" data-drag-mode="ne" title="کشیدن گوشه بالا-راست"></div>
+                        <div class="drag-handle corner corner-sw" data-drag-mode="sw" title="کشیدن گوشه پایین-چپ"></div>
+                        <div class="drag-handle corner corner-se" data-drag-mode="se" title="کشیدن گوشه پایین-راست"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p class="helper-note">خط نقطه‌چین آبی فقط در همین پیش‌نمایش مدیریت دیده می‌شود و روی گواهی نهایی کاربران چاپ نخواهد شد. پس از تنظیم دلخواه، دکمه <strong>ذخیره طرح، کادر و ظاهر گواهی</strong> را بزنید.</p>
               </div>
             </div>
 
@@ -2469,6 +2740,14 @@
       customBgShowFrame: false,
       customBgOverlayOpacity: 0,
       customBgTextTone: 'navy',
+      customBgScale: 100,
+      customBgOffsetX: 0,
+      customBgOffsetY: 0,
+      contentPadTop: 120,
+      contentPadBottom: 90,
+      contentPadRight: 125,
+      contentPadLeft: 125,
+      contentTextScale: 100,
       customBgData: null,
       customSigData: null,
       footerLogoData: null,
@@ -2720,6 +2999,13 @@
           }
         } catch (e) {}
       }
+
+      try {
+        const webpUrl = off.toDataURL('image/webp', 0.76);
+        if (webpUrl && webpUrl.startsWith('data:image/webp')) {
+          return webpUrl;
+        }
+      } catch (e) {}
 
       return off.toDataURL('image/jpeg', 0.80);
     }
@@ -3841,26 +4127,31 @@
       drawCornerOrnament(targetCtx, W - 86, H - 86, -1, -1, '#1B365D', '#B8860B');
     }
 
-    function drawCustomBackground(targetCtx, W, H, img, fitMode, overlayOpacity, isLightText, showFrame, palette) {
+    function drawCustomBackground(targetCtx, W, H, img, fitMode, overlayOpacity, isLightText, showFrame, palette, bgTransform = {}) {
       targetCtx.fillStyle = isLightText ? '#0F172A' : '#FFFFFF';
       targetCtx.fillRect(0, 0, W, H);
 
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
+      const zoom = Math.max(0.5, Math.min(2, Number(bgTransform.scale || 100) / 100));
+      const offX = Number(bgTransform.offsetX || 0);
+      const offY = Number(bgTransform.offsetY || 0);
 
-      if (fitMode === 'stretch') {
-        targetCtx.drawImage(img, 0, 0, W, H);
-      } else if (fitMode === 'contain') {
+      let baseW = W;
+      let baseH = H;
+      if (fitMode === 'contain') {
         const scale = Math.min(W / iw, H / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        targetCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      } else {
+        baseW = iw * scale;
+        baseH = ih * scale;
+      } else if (fitMode !== 'stretch') {
         const scale = Math.max(W / iw, H / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        targetCtx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        baseW = iw * scale;
+        baseH = ih * scale;
       }
+
+      const dw = baseW * zoom;
+      const dh = baseH * zoom;
+      targetCtx.drawImage(img, (W - dw) / 2 + offX, (H - dh) / 2 + offY, dw, dh);
 
       if (overlayOpacity > 0) {
         const alpha = Math.min(0.8, Math.max(0, overlayOpacity / 100));
@@ -3932,13 +4223,13 @@
       return { lines, normalFont, boldFont };
     }
 
-    function drawRichRtlParagraph(targetCtx, segments, rightX, startY, maxWidth, maxBottomY, palette) {
-      let fontSize = 28;
-      let lineHeight = 60;
+    function drawRichRtlParagraph(targetCtx, segments, rightX, startY, maxWidth, maxBottomY, palette, baseFontSize = 28) {
+      let fontSize = Math.max(15, Number(baseFontSize) || 28);
+      let lineHeight = Math.round(fontSize * (60 / 28));
       let layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize);
 
-      while (fontSize > 19 && startY + layout.lines.length * lineHeight > maxBottomY) {
-        fontSize -= 1.5;
+      while (fontSize > 14 && startY + layout.lines.length * lineHeight > maxBottomY) {
+        fontSize -= 1.2;
         lineHeight = Math.round(fontSize * 2.05);
         layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize);
       }
@@ -4074,68 +4365,106 @@
           Number(cfg.customBgOverlayOpacity || 0),
           isLightInk,
           Boolean(cfg.customBgShowFrame),
-          palette
+          palette,
+          {
+            scale: Number(cfg.customBgScale || 100),
+            offsetX: Number(cfg.customBgOffsetX || 0),
+            offsetY: Number(cfg.customBgOffsetY || 0)
+          }
         );
       } else {
         drawThemeBackgroundAndFrame(targetCtx, W, H, themeId, theme);
       }
 
-      // ۳. سربرگ سه‌بخشی
+      // محاسبه کادر محدوده متن‌ها (قابل تنظیم دستی از بالا، پایین، راست و چپ)
+      const padTop = Math.max(30, Math.min(H - 360, Number.isFinite(Number(cfg.contentPadTop)) ? Number(cfg.contentPadTop) : DEFAULT_CONFIG.contentPadTop));
+      const padBottom = Math.max(30, Math.min(H - padTop - 320, Number.isFinite(Number(cfg.contentPadBottom)) ? Number(cfg.contentPadBottom) : DEFAULT_CONFIG.contentPadBottom));
+      const padLeft = Math.max(30, Math.min(W - 400, Number.isFinite(Number(cfg.contentPadLeft)) ? Number(cfg.contentPadLeft) : DEFAULT_CONFIG.contentPadLeft));
+      const padRight = Math.max(30, Math.min(W - padLeft - 360, Number.isFinite(Number(cfg.contentPadRight)) ? Number(cfg.contentPadRight) : DEFAULT_CONFIG.contentPadRight));
+
+      const boxLeft = padLeft;
+      const boxRight = W - padRight;
+      const boxTop = padTop;
+      const boxBottom = H - padBottom;
+      const boxW = boxRight - boxLeft;
+      const boxH = boxBottom - boxTop;
+      const boxCenterX = (boxLeft + boxRight) / 2;
+
+      const hRatio = boxH / 921;
+      const wRatio = boxW / 1350;
+      const textScaleMul = Math.max(0.65, Math.min(1.25, (Number(cfg.contentTextScale) || 100) / 100));
+      const uiScale = Math.min(1, wRatio, hRatio) * textScaleMul;
+
+      // ۳. سربرگ سه‌بخشی (کاملاً درون کادر انتخابی)
       targetCtx.direction = 'rtl';
       targetCtx.textBaseline = 'middle';
 
+      const headerRow1Y = boxTop + 46 * hRatio;
+      const headerRow2Y = boxTop + 86 * hRatio;
+      const headerTitleY = boxTop + 64 * hRatio;
+      const ornamentY = boxTop + 114 * hRatio;
+      const dividerY = boxTop + 158 * hRatio;
+
+      const sideMaxW = boxW * 0.27;
       targetCtx.textAlign = 'right';
       targetCtx.fillStyle = palette.primary;
-      targetCtx.font = '700 24px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText(headerRightLine1, W - 128, 166);
+      targetCtx.font = `700 ${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText(headerRightLine1, boxRight - 3, headerRow1Y, sideMaxW);
       targetCtx.fillStyle = palette.subText;
-      targetCtx.font = '600 22px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText(headerRightLine2, W - 128, 206);
+      targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText(headerRightLine2, boxRight - 3, headerRow2Y, sideMaxW);
 
       targetCtx.textAlign = 'center';
       targetCtx.fillStyle = palette.primary;
-      targetCtx.font = '800 46px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText(headerCenterTitle, W / 2, 184);
+      targetCtx.font = `800 ${Math.round(46 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText(headerCenterTitle, boxCenterX, headerTitleY, boxW * 0.46);
 
+      const ornHalfW = Math.min(210 * uiScale, boxW * 0.16);
+      const ornGap = Math.max(16, 24 * uiScale);
       targetCtx.strokeStyle = palette.accent;
-      targetCtx.lineWidth = 2.5;
+      targetCtx.lineWidth = Math.max(1.5, 2.5 * uiScale);
       targetCtx.beginPath();
-      targetCtx.moveTo(W / 2 - 210, 234);
-      targetCtx.lineTo(W / 2 - 24, 234);
-      targetCtx.moveTo(W / 2 + 24, 234);
-      targetCtx.lineTo(W / 2 + 210, 234);
+      targetCtx.moveTo(boxCenterX - ornHalfW, ornamentY);
+      targetCtx.lineTo(boxCenterX - ornGap, ornamentY);
+      targetCtx.moveTo(boxCenterX + ornGap, ornamentY);
+      targetCtx.lineTo(boxCenterX + ornHalfW, ornamentY);
       targetCtx.stroke();
 
       targetCtx.fillStyle = palette.accent;
-      targetCtx.font = '24px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText('✦', W / 2, 235);
+      targetCtx.font = `${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText('✦', boxCenterX, ornamentY + 1);
 
-      targetCtx.textAlign = 'right';
-      const leftMetaAnchorX = 468;
+      const numLineTxt = 'شماره:  ' + ltrIsolate(letterNumber);
+      const dateLineTxt = 'تاریخ:   ' + ltrIsolate(letterDate);
       targetCtx.fillStyle = palette.subText;
-      targetCtx.font = '600 21px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText('شماره:  ' + ltrIsolate(letterNumber), leftMetaAnchorX, 166);
-      targetCtx.fillText('تاریخ:   ' + ltrIsolate(letterDate), leftMetaAnchorX, 206);
+      targetCtx.font = `600 ${Math.round(21 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      const metaMaxW = boxW * 0.27;
+      const measuredMetaW = Math.min(metaMaxW, Math.max(targetCtx.measureText(numLineTxt).width, targetCtx.measureText(dateLineTxt).width));
+      const leftMetaAnchorX = boxLeft + measuredMetaW + 4;
+      targetCtx.textAlign = 'right';
+      targetCtx.fillText(numLineTxt, leftMetaAnchorX, headerRow1Y, metaMaxW);
+      targetCtx.fillText(dateLineTxt, leftMetaAnchorX, headerRow2Y, metaMaxW);
 
       targetCtx.save();
       targetCtx.strokeStyle = palette.accent;
       targetCtx.globalAlpha = 0.45;
       targetCtx.lineWidth = 2;
       targetCtx.beginPath();
-      targetCtx.moveTo(125, 278);
-      targetCtx.lineTo(W - 125, 278);
+      targetCtx.moveTo(boxLeft, dividerY);
+      targetCtx.lineTo(boxRight, dividerY);
       targetCtx.stroke();
       targetCtx.restore();
 
       // ۴. خط مقدمه و متن اصلی گواهی
-      const rightMargin = W - 140;
-      const bodyMaxWidth = W - 280;
+      const innerInset = Math.round(15 * Math.min(1, wRatio));
+      const rightMargin = boxRight - innerInset;
+      const bodyMaxWidth = Math.max(240, boxW - innerInset * 2);
 
       targetCtx.textAlign = 'right';
       targetCtx.textBaseline = 'alphabetic';
       targetCtx.fillStyle = palette.primary;
-      targetCtx.font = '700 29px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText(greetingLine, rightMargin, 344);
+      targetCtx.font = `700 ${Math.round(29 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText(greetingLine, rightMargin, boxTop + 224 * hRatio, bodyMaxWidth);
 
       const safeNameVal = (name && name !== '-') ? name : '';
       const safeNidVal = (nationalId && nationalId !== '-') ? nationalId : '';
@@ -4160,13 +4489,17 @@
         }
       }
 
-      const afterBodyY = drawRichRtlParagraph(targetCtx, bodySegments, rightMargin, 410, bodyMaxWidth, 745, palette);
+      const bodyStartY = boxTop + 290 * hRatio;
+      const bodyMaxBottomY = boxTop + 625 * hRatio;
+      const afterBodyY = drawRichRtlParagraph(targetCtx, bodySegments, rightMargin, bodyStartY, bodyMaxWidth, bodyMaxBottomY, palette, 28 * uiScale);
 
       // ۵. کادر «توجه» پایین متن اصلی
-      const noticeY = Math.min(Math.max(afterBodyY + 14, 720), 760);
-      const noticeH = 58;
-      const noticeX = 140;
-      const noticeW = W - 280;
+      const noticeMinY = boxTop + 600 * hRatio;
+      const noticeMaxY = boxTop + 640 * hRatio;
+      const noticeY = Math.min(Math.max(afterBodyY + Math.round(14 * hRatio), noticeMinY), noticeMaxY);
+      const noticeH = Math.max(40, Math.round(58 * Math.min(1, hRatio)));
+      const noticeX = boxLeft + innerInset;
+      const noticeW = bodyMaxWidth;
 
       targetCtx.save();
       targetCtx.fillStyle = palette.noticeBg;
@@ -4194,9 +4527,9 @@
       targetCtx.textAlign = 'right';
       targetCtx.textBaseline = 'middle';
       const labelTxt = 'توجه: ';
-      let nSize = 20.5;
+      let nSize = Math.max(13, 20.5 * uiScale);
       const maxNoticeTextW = noticeW - 48;
-      while (nSize > 13.5) {
+      while (nSize > 11.5) {
         targetCtx.font = `700 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
         const lw = targetCtx.measureText(labelTxt).width;
         targetCtx.font = `500 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
@@ -4217,18 +4550,22 @@
       targetCtx.fillText(noticeText, textStartX - labelW, textCenterY);
       targetCtx.restore();
 
-      // ۶. بخش امضا و نام امضاکننده (پایین وسط)
+      // ۶. بخش امضا و نام امضاکننده (پایین وسط درون کادر)
       const scalePct = Number(cfg.sigScale || 100);
       const offX = Number(cfg.sigOffsetX || 0);
       const offY = Number(cfg.sigOffsetY || 0);
       const sigSource = isLightInk ? (processedSignatureLightCanvas || processedSignatureCanvas) : processedSignatureCanvas;
 
+      const sigCenterY = boxTop + 775 * hRatio;
+      const signerNameY = boxTop + 854 * hRatio;
+      const signerTitleY = boxTop + 892 * hRatio;
+
       if (sigSource) {
-        const baseH = 108 * (scalePct / 100);
+        const baseH = 108 * (scalePct / 100) * Math.min(1, hRatio, wRatio);
         const ratio = sigSource.width / sigSource.height;
         const drawW = baseH * ratio;
-        const drawX = W / 2 - drawW / 2 + offX;
-        const drawY = 895 - baseH / 2 + offY;
+        const drawX = boxCenterX - drawW / 2 + offX;
+        const drawY = sigCenterY - baseH / 2 + offY;
         targetCtx.drawImage(sigSource, drawX, drawY, drawW, baseH);
       }
 
@@ -4237,12 +4574,12 @@
       targetCtx.textBaseline = 'middle';
 
       targetCtx.fillStyle = palette.primary;
-      targetCtx.font = '800 27px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText(signerName, W / 2, 974);
+      targetCtx.font = `800 ${Math.round(27 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText(signerName, boxCenterX, signerNameY, boxW * 0.9);
 
       targetCtx.fillStyle = palette.subText;
-      targetCtx.font = '600 22px Vazirmatn, Tahoma, Arial, sans-serif';
-      targetCtx.fillText(signerTitle, W / 2, 1012);
+      targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+      targetCtx.fillText(signerTitle, boxCenterX, signerTitleY, boxW * 0.94);
     }
 
     async function drawUserCertificate(name, nid, region) {
@@ -4833,6 +5170,29 @@
       document.getElementById('customBgOverlayInput').value = ov;
       document.getElementById('customBgOverlayVal').textContent = toPersianDigits(ov) + '٪';
 
+      const bgScale = Number.isFinite(Number(siteSettings.customBgScale)) ? Number(siteSettings.customBgScale) : 100;
+      const bgOffX = Number.isFinite(Number(siteSettings.customBgOffsetX)) ? Number(siteSettings.customBgOffsetX) : 0;
+      const bgOffY = Number.isFinite(Number(siteSettings.customBgOffsetY)) ? Number(siteSettings.customBgOffsetY) : 0;
+      document.getElementById('customBgScaleInput').value = bgScale;
+      document.getElementById('customBgScaleVal').textContent = toPersianDigits(bgScale) + '٪';
+      document.getElementById('customBgOffsetXInput').value = bgOffX;
+      document.getElementById('customBgOffsetXVal').textContent = toPersianDigits(bgOffX);
+      document.getElementById('customBgOffsetYInput').value = bgOffY;
+      document.getElementById('customBgOffsetYVal').textContent = toPersianDigits(bgOffY);
+
+      const pTop = Number.isFinite(Number(siteSettings.contentPadTop)) ? Number(siteSettings.contentPadTop) : DEFAULT_CONFIG.contentPadTop;
+      const pBot = Number.isFinite(Number(siteSettings.contentPadBottom)) ? Number(siteSettings.contentPadBottom) : DEFAULT_CONFIG.contentPadBottom;
+      const pRight = Number.isFinite(Number(siteSettings.contentPadRight)) ? Number(siteSettings.contentPadRight) : DEFAULT_CONFIG.contentPadRight;
+      const pLeft = Number.isFinite(Number(siteSettings.contentPadLeft)) ? Number(siteSettings.contentPadLeft) : DEFAULT_CONFIG.contentPadLeft;
+      const tScale = Number.isFinite(Number(siteSettings.contentTextScale)) ? Number(siteSettings.contentTextScale) : DEFAULT_CONFIG.contentTextScale;
+      document.getElementById('contentPadTopInput').value = pTop;
+      document.getElementById('contentPadBottomInput').value = pBot;
+      document.getElementById('contentPadRightInput').value = pRight;
+      document.getElementById('contentPadLeftInput').value = pLeft;
+      document.getElementById('contentTextScaleInput').value = tScale;
+      updateLayoutRangeLabels();
+      syncPreviewSafeBoxOverlay();
+
       // تب تنظیمات: متن و عناوین گواهی
       document.getElementById('cfgHeaderRight1').value = siteSettings.headerRightLine1 || DEFAULT_CONFIG.headerRightLine1;
       document.getElementById('cfgHeaderRight2').value = siteSettings.headerRightLine2 || DEFAULT_CONFIG.headerRightLine2;
@@ -4866,6 +5226,14 @@
         customBgShowFrame: document.getElementById('customBgShowFrameToggle').checked,
         customBgOverlayOpacity: Number(document.getElementById('customBgOverlayInput').value || 0),
         customBgTextTone: document.getElementById('customBgTextToneSelect').value || 'navy',
+        customBgScale: Number(document.getElementById('customBgScaleInput').value || 100),
+        customBgOffsetX: Number(document.getElementById('customBgOffsetXInput').value || 0),
+        customBgOffsetY: Number(document.getElementById('customBgOffsetYInput').value || 0),
+        contentPadTop: Number(document.getElementById('contentPadTopInput').value || DEFAULT_CONFIG.contentPadTop),
+        contentPadBottom: Number(document.getElementById('contentPadBottomInput').value || DEFAULT_CONFIG.contentPadBottom),
+        contentPadRight: Number(document.getElementById('contentPadRightInput').value || DEFAULT_CONFIG.contentPadRight),
+        contentPadLeft: Number(document.getElementById('contentPadLeftInput').value || DEFAULT_CONFIG.contentPadLeft),
+        contentTextScale: Number(document.getElementById('contentTextScaleInput').value || 100),
         headerRightLine1: document.getElementById('cfgHeaderRight1').value.trim() || DEFAULT_CONFIG.headerRightLine1,
         headerRightLine2: document.getElementById('cfgHeaderRight2').value.trim() || DEFAULT_CONFIG.headerRightLine2,
         headerCenterTitle: document.getElementById('cfgHeaderCenter').value.trim() || DEFAULT_CONFIG.headerCenterTitle,
@@ -4884,13 +5252,56 @@
       };
     }
 
+    function updateLayoutRangeLabels() {
+      document.getElementById('customBgOverlayVal').textContent = toPersianDigits(document.getElementById('customBgOverlayInput').value) + '٪';
+      document.getElementById('customBgScaleVal').textContent = toPersianDigits(document.getElementById('customBgScaleInput').value) + '٪';
+      document.getElementById('customBgOffsetXVal').textContent = toPersianDigits(document.getElementById('customBgOffsetXInput').value);
+      document.getElementById('customBgOffsetYVal').textContent = toPersianDigits(document.getElementById('customBgOffsetYInput').value);
+      document.getElementById('contentPadTopVal').textContent = toPersianDigits(document.getElementById('contentPadTopInput').value);
+      document.getElementById('contentPadBottomVal').textContent = toPersianDigits(document.getElementById('contentPadBottomInput').value);
+      document.getElementById('contentPadRightVal').textContent = toPersianDigits(document.getElementById('contentPadRightInput').value);
+      document.getElementById('contentPadLeftVal').textContent = toPersianDigits(document.getElementById('contentPadLeftInput').value);
+      document.getElementById('contentTextScaleVal').textContent = toPersianDigits(document.getElementById('contentTextScaleInput').value) + '٪';
+    }
+
+    function syncPreviewSafeBoxOverlay() {
+      const overlay = document.getElementById('previewBoxOverlay');
+      const rectEl = document.getElementById('previewSafeRect');
+      const toggleEl = document.getElementById('togglePreviewGuideBox');
+      if (!overlay || !rectEl) return;
+
+      if (toggleEl && !toggleEl.checked) {
+        overlay.classList.add('hidden');
+        return;
+      }
+      overlay.classList.remove('hidden');
+
+      const W = 1600;
+      const H = 1131;
+      const pTop = Number(document.getElementById('contentPadTopInput').value || DEFAULT_CONFIG.contentPadTop);
+      const pBot = Number(document.getElementById('contentPadBottomInput').value || DEFAULT_CONFIG.contentPadBottom);
+      const pRight = Number(document.getElementById('contentPadRightInput').value || DEFAULT_CONFIG.contentPadRight);
+      const pLeft = Number(document.getElementById('contentPadLeftInput').value || DEFAULT_CONFIG.contentPadLeft);
+
+      const leftPct = (pLeft / W) * 100;
+      const topPct = (pTop / H) * 100;
+      const widthPct = Math.max(10, ((W - pLeft - pRight) / W) * 100);
+      const heightPct = Math.max(10, ((H - pTop - pBot) / H) * 100);
+
+      rectEl.style.left = leftPct.toFixed(3) + '%';
+      rectEl.style.top = topPct.toFixed(3) + '%';
+      rectEl.style.width = widthPct.toFixed(3) + '%';
+      rectEl.style.height = heightPct.toFixed(3) + '%';
+    }
+
     let previewDebounce = null;
-    function scheduleAdminLivePreview() {
+    function scheduleAdminLivePreview(delayMs = 60) {
+      syncPreviewSafeBoxOverlay();
       clearTimeout(previewDebounce);
       previewDebounce = setTimeout(() => {
         const draft = getDraftSettingsFromAdminUI();
         drawCertificateOnCanvas(adminPreviewCanvas, adminPreviewCtx, 'علی رضایی', '1234567890', 'نجف‌آباد', draft);
-      }, 70);
+      }, delayMs);
     }
 
     /* =====================================================================
@@ -5326,7 +5737,7 @@
           ...getDraftSettingsFromAdminUI(),
           customBgData: compressedUrl
         };
-        const ok = await saveSettingsToServer(nextSettings, 'تصویر پس‌زمینه سفارشی در سرور ذخیره و برای همه کاربران اعمال شد.');
+        const ok = await saveSettingsToServer(nextSettings, 'تصویر پس‌زمینه ذخیره شد. اکنون می‌توانید کادر متن‌ها را روی پیش‌نمایش بکشید و تنظیم کنید.');
         if (ok) {
           updateCustomBgUIState(compressedUrl);
           renderThemeGrid();
@@ -5349,19 +5760,170 @@
       scheduleAdminLivePreview();
     });
 
-    ['customBgFitSelect', 'customBgTextToneSelect', 'customBgShowFrameToggle', 'customBgOverlayInput'].forEach(id => {
+    [
+      'customBgFitSelect', 'customBgTextToneSelect', 'customBgShowFrameToggle',
+      'customBgOverlayInput', 'customBgScaleInput', 'customBgOffsetXInput', 'customBgOffsetYInput',
+      'contentPadTopInput', 'contentPadBottomInput', 'contentPadRightInput', 'contentPadLeftInput',
+      'contentTextScaleInput'
+    ].forEach(id => {
       const el = document.getElementById(id);
       const evt = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
       el.addEventListener(evt, () => {
-        document.getElementById('customBgOverlayVal').textContent =
-          toPersianDigits(document.getElementById('customBgOverlayInput').value) + '٪';
-        scheduleAdminLivePreview();
+        updateLayoutRangeLabels();
+        scheduleAdminLivePreview(35);
       });
     });
 
+    document.getElementById('togglePreviewGuideBox').addEventListener('change', () => {
+      syncPreviewSafeBoxOverlay();
+    });
+
+    document.getElementById('presetOrnateFrameBtn').addEventListener('click', () => {
+      document.getElementById('contentPadTopInput').value = 185;
+      document.getElementById('contentPadBottomInput').value = 165;
+      document.getElementById('contentPadRightInput').value = 195;
+      document.getElementById('contentPadLeftInput').value = 195;
+      document.getElementById('contentTextScaleInput').value = 95;
+      updateLayoutRangeLabels();
+      scheduleAdminLivePreview(10);
+      showToast('کادر مناسب پس‌زمینه حاشیه‌دار اعمال شد. می‌توانید لبه‌ها را باز هم دستی تغییر دهید و ذخیره کنید.');
+    });
+
+    document.getElementById('resetLayoutFrameBtn').addEventListener('click', () => {
+      document.getElementById('customBgScaleInput').value = 100;
+      document.getElementById('customBgOffsetXInput').value = 0;
+      document.getElementById('customBgOffsetYInput').value = 0;
+      document.getElementById('contentPadTopInput').value = DEFAULT_CONFIG.contentPadTop;
+      document.getElementById('contentPadBottomInput').value = DEFAULT_CONFIG.contentPadBottom;
+      document.getElementById('contentPadRightInput').value = DEFAULT_CONFIG.contentPadRight;
+      document.getElementById('contentPadLeftInput').value = DEFAULT_CONFIG.contentPadLeft;
+      document.getElementById('contentTextScaleInput').value = DEFAULT_CONFIG.contentTextScale;
+      updateLayoutRangeLabels();
+      scheduleAdminLivePreview(10);
+      showToast('کادر متن‌ها و ابعاد تصویر به حالت پیش‌فرض بازگشت.');
+    });
+
+    // کشیدن مستقیم لبه‌ها، گوشه‌ها و کل کادر محدوده متن روی پیش‌نمایش (موس و لمس موبایل)
+    (function initInteractivePreviewBoxDrag() {
+      const stageEl = document.getElementById('adminPreviewStage');
+      const safeRectEl = document.getElementById('previewSafeRect');
+      const labelEl = document.getElementById('previewSafeLabel');
+      if (!stageEl || !safeRectEl) return;
+
+      const W = 1600;
+      const H = 1131;
+      const MIN_BOX_W = 480;
+      const MIN_BOX_H = 380;
+      const MIN_PAD = 40;
+      const MAX_PAD_X = 420;
+      const MAX_PAD_Y = 360;
+
+      let dragState = null;
+
+      function clampVal(v, minV, maxV) {
+        return Math.max(minV, Math.min(maxV, Math.round(v)));
+      }
+
+      function onPointerDown(e) {
+        const mode = e.target && e.target.dataset ? e.target.dataset.dragMode : null;
+        if (!mode) return;
+        e.preventDefault();
+
+        const rect = stageEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        dragState = {
+          mode,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          stageW: rect.width,
+          stageH: rect.height,
+          startTop: Number(document.getElementById('contentPadTopInput').value || DEFAULT_CONFIG.contentPadTop),
+          startBottom: Number(document.getElementById('contentPadBottomInput').value || DEFAULT_CONFIG.contentPadBottom),
+          startLeft: Number(document.getElementById('contentPadLeftInput').value || DEFAULT_CONFIG.contentPadLeft),
+          startRight: Number(document.getElementById('contentPadRightInput').value || DEFAULT_CONFIG.contentPadRight)
+        };
+
+        safeRectEl.classList.add('dragging');
+        if (e.target.setPointerCapture) {
+          try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!dragState) return;
+        e.preventDefault();
+
+        const dx = (e.clientX - dragState.startX) * (W / dragState.stageW);
+        const dy = (e.clientY - dragState.startY) * (H / dragState.stageH);
+
+        let nTop = dragState.startTop;
+        let nBot = dragState.startBottom;
+        let nLeft = dragState.startLeft;
+        let nRight = dragState.startRight;
+
+        if (dragState.mode === 'move') {
+          const curW = W - dragState.startLeft - dragState.startRight;
+          const curH = H - dragState.startTop - dragState.startBottom;
+          const minL = Math.max(MIN_PAD, W - MAX_PAD_X - curW);
+          const maxL = Math.min(MAX_PAD_X, W - MIN_PAD - curW);
+          const minT = Math.max(MIN_PAD, H - MAX_PAD_Y - curH);
+          const maxT = Math.min(MAX_PAD_Y, H - MIN_PAD - curH);
+          nLeft = clampVal(dragState.startLeft + dx, Math.min(minL, maxL), Math.max(minL, maxL));
+          nRight = clampVal(W - curW - nLeft, MIN_PAD, MAX_PAD_X);
+          nTop = clampVal(dragState.startTop + dy, Math.min(minT, maxT), Math.max(minT, maxT));
+          nBot = clampVal(H - curH - nTop, MIN_PAD, MAX_PAD_Y);
+        } else {
+          if (dragState.mode.includes('n')) {
+            const maxT = Math.min(MAX_PAD_Y, H - dragState.startBottom - MIN_BOX_H);
+            nTop = clampVal(dragState.startTop + dy, MIN_PAD, maxT);
+          }
+          if (dragState.mode.includes('s')) {
+            const maxB = Math.min(MAX_PAD_Y, H - dragState.startTop - MIN_BOX_H);
+            nBot = clampVal(dragState.startBottom - dy, MIN_PAD, maxB);
+          }
+          if (dragState.mode.includes('w')) {
+            const maxL = Math.min(MAX_PAD_X, W - dragState.startRight - MIN_BOX_W);
+            nLeft = clampVal(dragState.startLeft + dx, MIN_PAD, maxL);
+          }
+          if (dragState.mode.includes('e')) {
+            const maxR = Math.min(MAX_PAD_X, W - dragState.startLeft - MIN_BOX_W);
+            nRight = clampVal(dragState.startRight - dx, MIN_PAD, maxR);
+          }
+        }
+
+        document.getElementById('contentPadTopInput').value = nTop;
+        document.getElementById('contentPadBottomInput').value = nBot;
+        document.getElementById('contentPadLeftInput').value = nLeft;
+        document.getElementById('contentPadRightInput').value = nRight;
+        updateLayoutRangeLabels();
+
+        if (labelEl) {
+          labelEl.textContent = `بالا:${toPersianDigits(nTop)} | پایین:${toPersianDigits(nBot)} | راست:${toPersianDigits(nRight)} | چپ:${toPersianDigits(nLeft)}`;
+        }
+        scheduleAdminLivePreview(25);
+      }
+
+      function onPointerEnd() {
+        if (!dragState) return;
+        dragState = null;
+        safeRectEl.classList.remove('dragging');
+        if (labelEl) {
+          labelEl.textContent = 'محدوده متن‌ها (لبه‌ها را بکشید)';
+        }
+        scheduleAdminLivePreview(10);
+      }
+
+      safeRectEl.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove, { passive: false });
+      window.addEventListener('pointerup', onPointerEnd);
+      window.addEventListener('pointercancel', onPointerEnd);
+    })();
+
     document.getElementById('saveThemeSettingsBtn').addEventListener('click', async () => {
       const nextSettings = getDraftSettingsFromAdminUI();
-      const ok = await saveSettingsToServer(nextSettings, 'طرح و ظاهر گواهی در سرور ذخیره شد.');
+      const ok = await saveSettingsToServer(nextSettings, 'طرح، کادر و ظاهر گواهی در سرور ذخیره شد.');
       if (ok) scheduleAdminLivePreview();
     });
 
