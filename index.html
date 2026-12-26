@@ -1858,6 +1858,50 @@
       }
     }
 
+    /* کارت‌های ویرایش عنوان و متن راهنمای فیلدهای پنل کاربری */
+    .field-config-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .field-config-card.is-disabled {
+      opacity: 0.62;
+      background: #F1F5F9;
+    }
+
+    .field-config-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .field-config-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-config-inputs label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field-config-inputs input[type="text"] {
+      padding: 8px 10px;
+      font-size: 13.5px;
+      border-radius: 9px;
+    }
+
     /* بهینه‌سازی دقیق برای نمایش عمودی گوشی موبایل */
     @media (max-width: 540px) {
       body {
@@ -1991,23 +2035,23 @@
 
           <div class="form-grid two-col">
             <div class="field full-width" id="fullNameFieldWrap">
-              <label for="fullName">نام و نام خانوادگی<span class="req">*</span></label>
+              <label for="fullName" id="fullNameLabel">نام و نام خانوادگی<span class="req">*</span></label>
               <input type="text" id="fullName" placeholder="مثلاً: علی رضایی" autocomplete="name" required />
             </div>
 
             <div class="field" id="nationalIdFieldWrap">
-              <label for="nationalId">کد ملی / کد پرسنلی<span class="req">*</span></label>
+              <label for="nationalId" id="nationalIdLabel">کد ملی / کد پرسنلی<span class="req">*</span></label>
               <input type="text" id="nationalId" class="ltr-input" inputmode="numeric" maxlength="12" placeholder="مثلاً: 1234567890" required />
             </div>
 
             <div class="field" id="regionCodeFieldWrap">
-              <label for="regionCode">کد ناحیه / منطقه<span class="req">*</span></label>
+              <label for="regionCode" id="regionCodeLabel">کد ناحیه / منطقه<span class="req">*</span></label>
               <input type="text" id="regionCode" class="ltr-input" inputmode="numeric" maxlength="10" placeholder="مثلاً: 1761" />
               <div class="region-code-hint" id="regionCodeHint"></div>
             </div>
 
             <div class="field" id="regionFieldWrap">
-              <label for="region">منطقه / ناحیه محل خدمت<span class="req">*</span></label>
+              <label for="region" id="regionLabel">منطقه / ناحیه محل خدمت<span class="req">*</span></label>
               <input type="text" id="region" placeholder="مثلاً: نجف‌آباد" list="regionsDatalist" required />
               <datalist id="regionsDatalist"></datalist>
             </div>
@@ -2213,54 +2257,109 @@
               <button type="button" class="btn btn-navy" id="saveTimerSettingsBtn">اعمال و ذخیره زمان و وضعیت دسترسی</button>
             </div>
 
-            <!-- کارت ۳: انتخاب فیلدهای نمایش‌داده‌شده در صفحه کاربران -->
+            <!-- کارت ۳: انتخاب و ویرایش متن فیلدهای نمایش‌داده‌شده در صفحه کاربران -->
             <div class="setting-card">
               <div class="setting-card-header">
                 <div>
-                  <div class="setting-card-title">تنظیم فیلدهای نمایش‌داده‌شده در پنل کاربری</div>
-                  <div class="setting-card-desc">مشخص کنید کدام فیلدها در فرم ثبت‌نام صفحه کاربران نمایش داده شوند و از شرکت‌کننده دریافت گردند.</div>
+                  <div class="setting-card-title">تنظیم و ویرایش فیلدهای پنل کاربری</div>
+                  <div class="setting-card-desc">مشخص کنید کدام فیلدها در فرم صفحه کاربران نمایش داده شوند و عنوان یا متن راهنمای هر فیلد را به دلخواه ویرایش کنید (مثلاً «فقط نام» یا «فقط کد پرسنلی»).</div>
                 </div>
               </div>
 
               <div class="form-grid two-col" style="margin-bottom: 12px;">
-                <div class="inline-switch-row">
-                  <span class="inline-switch-label">نام و نام خانوادگی</span>
-                  <label class="switch" title="نمایش یا مخفی کردن نام و نام خانوادگی">
-                    <input type="checkbox" id="toggleShowFullName" checked />
-                    <span class="slider"></span>
-                  </label>
+                <!-- فیلد ۱: نام -->
+                <div class="field-config-card" id="fieldCardFullName">
+                  <div class="field-config-top">
+                    <span class="inline-switch-label">فیلد نام / مشخصات فردی</span>
+                    <label class="switch" title="نمایش یا مخفی کردن این فیلد">
+                      <input type="checkbox" id="toggleShowFullName" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field-config-inputs">
+                    <div class="field" style="gap: 4px;">
+                      <label for="labelFullNameInput">عنوان نمایشی در صفحه کاربران</label>
+                      <input type="text" id="labelFullNameInput" placeholder="مثلاً: نام و نام خانوادگی، یا فقط نام" />
+                    </div>
+                    <div class="field" style="gap: 4px;">
+                      <label for="placeholderFullNameInput">متن نمونه داخل کادر</label>
+                      <input type="text" id="placeholderFullNameInput" placeholder="مثلاً: علی رضایی" />
+                    </div>
+                  </div>
                 </div>
 
-                <div class="inline-switch-row">
-                  <span class="inline-switch-label">کد ملی / کد پرسنلی</span>
-                  <label class="switch" title="نمایش یا مخفی کردن کد ملی و پرسنلی">
-                    <input type="checkbox" id="toggleShowNationalId" checked />
-                    <span class="slider"></span>
-                  </label>
+                <!-- فیلد ۲: کد ملی / پرسنلی -->
+                <div class="field-config-card" id="fieldCardNationalId">
+                  <div class="field-config-top">
+                    <span class="inline-switch-label">فیلد کد ملی / پرسنلی</span>
+                    <label class="switch" title="نمایش یا مخفی کردن این فیلد">
+                      <input type="checkbox" id="toggleShowNationalId" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field-config-inputs">
+                    <div class="field" style="gap: 4px;">
+                      <label for="labelNationalIdInput">عنوان نمایشی در صفحه کاربران</label>
+                      <input type="text" id="labelNationalIdInput" placeholder="مثلاً: کد پرسنلی، یا کد ملی" />
+                    </div>
+                    <div class="field" style="gap: 4px;">
+                      <label for="placeholderNationalIdInput">متن نمونه داخل کادر</label>
+                      <input type="text" id="placeholderNationalIdInput" placeholder="مثلاً: 1234567890" />
+                    </div>
+                  </div>
                 </div>
 
-                <div class="inline-switch-row">
-                  <span class="inline-switch-label">منطقه / ناحیه محل خدمت</span>
-                  <label class="switch" title="نمایش یا مخفی کردن نام منطقه یا ناحیه">
-                    <input type="checkbox" id="toggleShowRegion" checked />
-                    <span class="slider"></span>
-                  </label>
+                <!-- فیلد ۳: نام منطقه / ناحیه -->
+                <div class="field-config-card" id="fieldCardRegion">
+                  <div class="field-config-top">
+                    <span class="inline-switch-label">فیلد نام منطقه / ناحیه</span>
+                    <label class="switch" title="نمایش یا مخفی کردن این فیلد">
+                      <input type="checkbox" id="toggleShowRegion" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field-config-inputs">
+                    <div class="field" style="gap: 4px;">
+                      <label for="labelRegionInput">عنوان نمایشی در صفحه کاربران</label>
+                      <input type="text" id="labelRegionInput" placeholder="مثلاً: منطقه / ناحیه محل خدمت" />
+                    </div>
+                    <div class="field" style="gap: 4px;">
+                      <label for="placeholderRegionInput">متن نمونه داخل کادر</label>
+                      <input type="text" id="placeholderRegionInput" placeholder="مثلاً: نجف‌آباد" />
+                    </div>
+                  </div>
                 </div>
 
-                <div class="inline-switch-row">
-                  <span class="inline-switch-label">کد ناحیه / منطقه</span>
-                  <label class="switch" title="نمایش یا مخفی کردن کد ناحیه یا منطقه">
-                    <input type="checkbox" id="toggleShowRegionCode" checked />
-                    <span class="slider"></span>
-                  </label>
+                <!-- فیلد ۴: کد ناحیه / منطقه -->
+                <div class="field-config-card" id="fieldCardRegionCode">
+                  <div class="field-config-top">
+                    <span class="inline-switch-label">فیلد کد ناحیه / منطقه</span>
+                    <label class="switch" title="نمایش یا مخفی کردن این فیلد">
+                      <input type="checkbox" id="toggleShowRegionCode" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field-config-inputs">
+                    <div class="field" style="gap: 4px;">
+                      <label for="labelRegionCodeInput">عنوان نمایشی در صفحه کاربران</label>
+                      <input type="text" id="labelRegionCodeInput" placeholder="مثلاً: کد ناحیه / منطقه" />
+                    </div>
+                    <div class="field" style="gap: 4px;">
+                      <label for="placeholderRegionCodeInput">متن نمونه داخل کادر</label>
+                      <input type="text" id="placeholderRegionCodeInput" placeholder="مثلاً: 1761" />
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <p class="helper-note" style="margin-bottom: 14px;">
-                اگر فیلد <strong>کد ناحیه / منطقه</strong> روشن و فیلد <strong>منطقه / ناحیه محل خدمت</strong> خاموش باشد، کاربر فقط کد ناحیه (مثلاً ۱۷۶۱) را وارد می‌کند و نام ناحیه (نجف آباد) به‌صورت خودکار در متن گواهی و دیتابیس ثبت می‌شود.
+                اگر فیلد <strong>کد ناحیه / منطقه</strong> روشن و فیلد <strong>نام منطقه / ناحیه</strong> خاموش باشد، کاربر فقط کد ناحیه (مثلاً ۱۷۶۱) را وارد می‌کند و نام ناحیه (نجف آباد) به‌صورت خودکار در متن گواهی و دیتابیس ثبت می‌شود.
               </p>
 
-              <button type="button" class="btn btn-navy" id="saveFormFieldsBtn">ذخیره تنظیمات فیلدهای پنل کاربری</button>
+              <div class="action-grid">
+                <button type="button" class="btn btn-navy" id="saveFormFieldsBtn">ذخیره تنظیمات و عناوین فیلدها</button>
+                <button type="button" class="btn btn-ghost" id="resetFormFieldsBtn">بازگردانی به عناوین پیش‌فرض</button>
+              </div>
             </div>
 
             <!-- کارت ۴: مدیریت کد و سقف تعداد صدور گواهی برای هر ناحیه / منطقه -->
@@ -2935,6 +3034,14 @@
       showNationalIdField: true,
       showRegionField: true,
       showRegionCodeField: true,
+      fullNameLabel: 'نام و نام خانوادگی',
+      fullNamePlaceholder: 'مثلاً: علی رضایی',
+      nationalIdLabel: 'کد ملی / کد پرسنلی',
+      nationalIdPlaceholder: 'مثلاً: 1234567890',
+      regionLabel: 'منطقه / ناحیه محل خدمت',
+      regionPlaceholder: 'مثلاً: نجف‌آباد',
+      regionCodeLabel: 'کد ناحیه / منطقه',
+      regionCodePlaceholder: 'مثلاً: 1761',
       regionQuotaEnabled: true,
       defaultRegionLimit: 15,
       quotaExceededMessage: 'ظرفیت مجاز صدور گواهی برای {{منطقه}} (کد {{کد}}) به سقف {{سقف}} نفر رسیده و تکمیل شده است.',
@@ -3900,6 +4007,30 @@
       const showRegionCode = siteSettings.showRegionCodeField !== false;
       const quotaEnabled = Boolean(siteSettings.regionQuotaEnabled);
 
+      function applyFieldLabel(labelId, text) {
+        const el = document.getElementById(labelId);
+        if (!el) return;
+        const clean = String(text || '').trim();
+        if (clean) {
+          el.style.display = 'block';
+          el.innerHTML = escapeHtml(clean) + '<span class="req">*</span>';
+        } else {
+          el.style.display = 'none';
+          el.textContent = '';
+        }
+      }
+
+      applyFieldLabel('fullNameLabel', getTextSetting(siteSettings, 'fullNameLabel'));
+      fullNameInput.placeholder = getTextSetting(siteSettings, 'fullNamePlaceholder').trim();
+
+      applyFieldLabel('nationalIdLabel', getTextSetting(siteSettings, 'nationalIdLabel'));
+      nationalIdInput.placeholder = getTextSetting(siteSettings, 'nationalIdPlaceholder').trim();
+
+      applyFieldLabel('regionCodeLabel', getTextSetting(siteSettings, 'regionCodeLabel'));
+      regionCodeInput.placeholder = getTextSetting(siteSettings, 'regionCodePlaceholder').trim();
+
+      applyFieldLabel('regionLabel', getTextSetting(siteSettings, 'regionLabel'));
+
       fullNameFieldWrap.style.display = showFullName ? 'flex' : 'none';
       fullNameInput.required = showFullName;
 
@@ -3912,12 +4043,13 @@
       regionFieldWrap.style.display = showRegion ? 'flex' : 'none';
       regionInput.required = showRegion;
 
+      const customRegionPh = getTextSetting(siteSettings, 'regionPlaceholder').trim();
       if (showRegion && showRegionCode && quotaEnabled) {
         regionInput.readOnly = true;
         regionInput.placeholder = 'تکمیل خودکار با وارد کردن کد ناحیه';
       } else {
         regionInput.readOnly = false;
-        regionInput.placeholder = showRegionCode ? 'مثلاً: نجف آباد' : 'نام یا کد منطقه / ناحیه (مثلاً: نجف آباد)';
+        regionInput.placeholder = customRegionPh || (showRegionCode ? 'مثلاً: نجف آباد' : 'نام یا کد منطقه / ناحیه (مثلاً: نجف آباد)');
       }
 
       if (regionsDatalist) {
@@ -4963,26 +5095,31 @@
       const enteredRegionCode = showRegionCode ? toEnglishDigits(regionCodeInput.value) : '';
       const code = toEnglishDigits(attendCodeInput.value);
 
-      if (showFullName && name.length < 3) {
-        showError('لطفاً نام و نام خانوادگی خود را به‌صورت کامل وارد کنید.');
+      const fullNameLbl = getTextSetting(siteSettings, 'fullNameLabel').trim() || DEFAULT_CONFIG.fullNameLabel;
+      const nationalIdLbl = getTextSetting(siteSettings, 'nationalIdLabel').trim() || DEFAULT_CONFIG.nationalIdLabel;
+      const regionCodeLbl = getTextSetting(siteSettings, 'regionCodeLabel').trim() || DEFAULT_CONFIG.regionCodeLabel;
+      const regionLbl = getTextSetting(siteSettings, 'regionLabel').trim() || DEFAULT_CONFIG.regionLabel;
+
+      if (showFullName && name.length < 2) {
+        showError(`لطفاً ${fullNameLbl} خود را وارد کنید.`);
         fullNameInput.focus();
         return;
       }
 
       if (showNationalId && !/^\d{6,12}$/.test(nid)) {
-        showError('لطفاً کد ملی یا کد پرسنلی معتبر (فقط عدد، ۶ تا ۱۲ رقم) وارد کنید.');
+        showError(`لطفاً ${nationalIdLbl} معتبر (فقط عدد، ۶ تا ۱۲ رقم) وارد کنید.`);
         nationalIdInput.focus();
         return;
       }
 
       if (showRegionCode && !enteredRegionCode) {
-        showError('لطفاً کد ناحیه / منطقه محل خدمت خود را وارد کنید.');
+        showError(`لطفاً ${regionCodeLbl} خود را وارد کنید.`);
         regionCodeInput.focus();
         return;
       }
 
       if (!showRegionCode && showRegion && enteredRegion.length < 2) {
-        showError('لطفاً نام منطقه یا ناحیه محل خدمت خود را وارد کنید.');
+        showError(`لطفاً ${regionLbl} خود را وارد کنید.`);
         regionInput.focus();
         return;
       }
@@ -5503,11 +5640,21 @@
       document.getElementById('deadlineDatetimeInput').value = siteSettings.deadline ? toDatetimeLocalValue(siteSettings.deadline) : '';
       document.getElementById('shamsiDeadlinePreview').textContent = siteSettings.deadline ? formatPersianDateTime(siteSettings.deadline) : 'تنظیم نشده';
 
-      // فیلدهای پنل کاربری
+      // فیلدهای پنل کاربری (نمایش/مخفی + عناوین و متن‌های راهنما)
       document.getElementById('toggleShowFullName').checked = siteSettings.showFullNameField !== false;
       document.getElementById('toggleShowNationalId').checked = siteSettings.showNationalIdField !== false;
       document.getElementById('toggleShowRegion').checked = siteSettings.showRegionField !== false;
       document.getElementById('toggleShowRegionCode').checked = siteSettings.showRegionCodeField !== false;
+
+      document.getElementById('labelFullNameInput').value = getTextSetting(siteSettings, 'fullNameLabel');
+      document.getElementById('placeholderFullNameInput').value = getTextSetting(siteSettings, 'fullNamePlaceholder');
+      document.getElementById('labelNationalIdInput').value = getTextSetting(siteSettings, 'nationalIdLabel');
+      document.getElementById('placeholderNationalIdInput').value = getTextSetting(siteSettings, 'nationalIdPlaceholder');
+      document.getElementById('labelRegionInput').value = getTextSetting(siteSettings, 'regionLabel');
+      document.getElementById('placeholderRegionInput').value = getTextSetting(siteSettings, 'regionPlaceholder');
+      document.getElementById('labelRegionCodeInput').value = getTextSetting(siteSettings, 'regionCodeLabel');
+      document.getElementById('placeholderRegionCodeInput').value = getTextSetting(siteSettings, 'regionCodePlaceholder');
+      syncFieldConfigCardsState();
 
       // کد و محدودیت نواحی و مناطق
       document.getElementById('toggleRegionQuotaEnabled').checked = Boolean(siteSettings.regionQuotaEnabled);
@@ -6033,16 +6180,59 @@
       await saveSettingsToServer(nextSettings, 'تنظیمات زمان‌بندی و دسترسی در سرور ذخیره شد.');
     });
 
-    // ذخیره تنظیمات فیلدهای نمایش‌داده‌شده در پنل کاربری
+    function syncFieldConfigCardsState() {
+      const pairs = [
+        ['toggleShowFullName', 'fieldCardFullName'],
+        ['toggleShowNationalId', 'fieldCardNationalId'],
+        ['toggleShowRegion', 'fieldCardRegion'],
+        ['toggleShowRegionCode', 'fieldCardRegionCode']
+      ];
+      for (const [toggleId, cardId] of pairs) {
+        const t = document.getElementById(toggleId);
+        const c = document.getElementById(cardId);
+        if (t && c) c.classList.toggle('is-disabled', !t.checked);
+      }
+    }
+
+    ['toggleShowFullName', 'toggleShowNationalId', 'toggleShowRegion', 'toggleShowRegionCode'].forEach(id => {
+      document.getElementById(id).addEventListener('change', syncFieldConfigCardsState);
+    });
+
+    // ذخیره تنظیمات و عناوین فیلدهای پنل کاربری
     document.getElementById('saveFormFieldsBtn').addEventListener('click', async () => {
       const nextSettings = {
         ...siteSettings,
         showFullNameField: document.getElementById('toggleShowFullName').checked,
         showNationalIdField: document.getElementById('toggleShowNationalId').checked,
         showRegionField: document.getElementById('toggleShowRegion').checked,
-        showRegionCodeField: document.getElementById('toggleShowRegionCode').checked
+        showRegionCodeField: document.getElementById('toggleShowRegionCode').checked,
+        fullNameLabel: document.getElementById('labelFullNameInput').value.trim(),
+        fullNamePlaceholder: document.getElementById('placeholderFullNameInput').value.trim(),
+        nationalIdLabel: document.getElementById('labelNationalIdInput').value.trim(),
+        nationalIdPlaceholder: document.getElementById('placeholderNationalIdInput').value.trim(),
+        regionLabel: document.getElementById('labelRegionInput').value.trim(),
+        regionPlaceholder: document.getElementById('placeholderRegionInput').value.trim(),
+        regionCodeLabel: document.getElementById('labelRegionCodeInput').value.trim(),
+        regionCodePlaceholder: document.getElementById('placeholderRegionCodeInput').value.trim()
       };
-      await saveSettingsToServer(nextSettings, 'تنظیمات فیلدهای پنل کاربری در سرور ذخیره شد.');
+      await saveSettingsToServer(nextSettings, 'تنظیمات و عناوین فیلدهای پنل کاربری در سرور ذخیره شد.');
+    });
+
+    document.getElementById('resetFormFieldsBtn').addEventListener('click', () => {
+      document.getElementById('toggleShowFullName').checked = true;
+      document.getElementById('toggleShowNationalId').checked = true;
+      document.getElementById('toggleShowRegion').checked = true;
+      document.getElementById('toggleShowRegionCode').checked = true;
+      document.getElementById('labelFullNameInput').value = DEFAULT_CONFIG.fullNameLabel;
+      document.getElementById('placeholderFullNameInput').value = DEFAULT_CONFIG.fullNamePlaceholder;
+      document.getElementById('labelNationalIdInput').value = DEFAULT_CONFIG.nationalIdLabel;
+      document.getElementById('placeholderNationalIdInput').value = DEFAULT_CONFIG.nationalIdPlaceholder;
+      document.getElementById('labelRegionInput').value = DEFAULT_CONFIG.regionLabel;
+      document.getElementById('placeholderRegionInput').value = DEFAULT_CONFIG.regionPlaceholder;
+      document.getElementById('labelRegionCodeInput').value = DEFAULT_CONFIG.regionCodeLabel;
+      document.getElementById('placeholderRegionCodeInput').value = DEFAULT_CONFIG.regionCodePlaceholder;
+      syncFieldConfigCardsState();
+      showToast('عناوین پیش‌فرض بارگذاری شد. برای ثبت نهایی دکمه ذخیره را بزنید.');
     });
 
     // جستجو و ویرایش زنده در لیست ۴۱ ناحیه و منطقه
