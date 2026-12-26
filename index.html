@@ -2068,7 +2068,7 @@
         <div class="countdown-banner" id="userCountdownBanner">
           <div class="countdown-label">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>مهلت باقی‌مانده دریافت گواهی:</span>
+            <span id="userCountdownLabelText">مهلت باقی‌مانده دریافت گواهی:</span>
           </div>
           <div class="countdown-clock" id="userCountdownClock">۰۰ : ۰۰ : ۰۰</div>
         </div>
@@ -2425,8 +2425,56 @@
                 اگر فیلد <strong>کد ناحیه / منطقه</strong> روشن و فیلد <strong>نام منطقه / ناحیه</strong> خاموش باشد، کاربر فقط کد ناحیه (مثلاً ۱۷۶۱) را وارد می‌کند و نام ناحیه (نجف آباد) به‌صورت خودکار در متن گواهی و دیتابیس ثبت می‌شود.
               </p>
 
+              <!-- ویرایش متن دکمه صدور، پیام موفقیت و تغییر حالت کل پنل کاربری به تقدیرنامه یا گواهی -->
+              <div class="layout-adjust-box" style="margin-bottom: 14px;">
+                <div class="layout-adjust-header">
+                  <div>
+                    <div style="font-size: 14px; font-weight: 800; color: var(--navy);">تغییر متن دکمه صدور و حالت صفحه کاربری (گواهی / تقدیرنامه)</div>
+                    <div class="helper-note" style="margin-top: 2px;">می‌توانید با یک کلیک کل متون صفحه کاربری را روی حالت «تقدیرنامه» یا «لوح تقدیر» بگذارید، یا متن دکمه صدور و سایر دکمه‌ها را دستی ویرایش کنید.</div>
+                  </div>
+                </div>
+
+                <div class="layout-preset-row">
+                  <button type="button" class="quick-chip" id="presetDocGovahiBtn">حالت گواهی حضور</button>
+                  <button type="button" class="quick-chip" id="presetDocTaghdirBtn">حالت تقدیرنامه</button>
+                  <button type="button" class="quick-chip" id="presetDocLohBtn">حالت لوح تقدیر</button>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="field">
+                    <label for="generateBtnTextInput" style="font-size: 13px;">متن دکمه صدور در فرم کاربران</label>
+                    <input type="text" id="generateBtnTextInput" placeholder="مثلاً: صدور و نمایش تقدیرنامه" style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+
+                  <div class="field">
+                    <label for="siteHeaderTitleInput" style="font-size: 13px;">عنوان اصلی بالای صفحه کاربران (خالی = خودکار)</label>
+                    <input type="text" id="siteHeaderTitleInput" placeholder="مثلاً: دریافت تقدیرنامه" style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+
+                  <div class="field full-width">
+                    <label for="resultSuccessTextInput" style="font-size: 13px;">پیام موفقیت پس از صدور</label>
+                    <input type="text" id="resultSuccessTextInput" placeholder="مثلاً: تقدیرنامه شما آماده شد! می‌توانید فایل تصویر یا نسخه PDF آن را ذخیره کنید." style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+
+                  <div class="field">
+                    <label for="printBtnTextInput" style="font-size: 13px;">متن دکمه چاپ</label>
+                    <input type="text" id="printBtnTextInput" placeholder="مثلاً: چاپ تقدیرنامه (تک‌صفحه A4)" style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+
+                  <div class="field">
+                    <label for="resetBtnTextInput" style="font-size: 13px;">متن دکمه صدور جدید / ویرایش</label>
+                    <input type="text" id="resetBtnTextInput" placeholder="مثلاً: ویرایش مشخصات یا صدور تقدیرنامه جدید" style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+
+                  <div class="field full-width">
+                    <label for="countdownLabelTextInput" style="font-size: 13px;">متن بنر شمارش معکوس</label>
+                    <input type="text" id="countdownLabelTextInput" placeholder="مثلاً: مهلت باقی‌مانده دریافت تقدیرنامه:" style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+                </div>
+              </div>
+
               <div class="action-grid">
-                <button type="button" class="btn btn-navy" id="saveFormFieldsBtn">ذخیره تنظیمات و عناوین فیلدها</button>
+                <button type="button" class="btn btn-navy" id="saveFormFieldsBtn">ذخیره تنظیمات و متون پنل کاربری</button>
                 <button type="button" class="btn btn-ghost" id="resetFormFieldsBtn">بازگردانی به عناوین پیش‌فرض</button>
               </div>
             </div>
@@ -3137,6 +3185,12 @@
       // تنظیمات نمایش فیلدهای پنل کاربری و سهمیه ۴۱ ناحیه/منطقه
       formNoticeTitle: 'توجه:',
       formNoticeText: 'لطفاً مشخصات خود را دقیق و با حروف فارسی وارد کنید. در صورت عدم صحت اطلاعات ثبت‌شده توسط شرکت‌کننده، گواهی صادره فاقد اعتبار خواهد بود.',
+      siteHeaderTitleText: '',
+      generateBtnText: 'صدور و نمایش گواهی حضور',
+      resultSuccessText: 'گواهی حضور شما آماده شد! می‌توانید فایل تصویر یا نسخه PDF آن را ذخیره کنید.',
+      printBtnText: 'چاپ گواهینامه (تک‌صفحه A4)',
+      resetBtnText: 'ویرایش مشخصات یا صدور گواهی جدید',
+      countdownLabelText: 'مهلت باقی‌مانده دریافت گواهی:',
       showFullNameField: true,
       showNationalIdField: true,
       showRegionField: true,
@@ -4155,6 +4209,16 @@
     /* =====================================================================
        همگام‌سازی سربرگ عمومی و کنترل دسترسی زنده کاربران
        ===================================================================== */
+    function getDownloadFilePrefix() {
+      const combined = [
+        getTextSetting(siteSettings, 'generateBtnText'),
+        getTextSetting(siteSettings, 'siteHeaderTitleText'),
+        getTextSetting(siteSettings, 'headerCenterTitle')
+      ].join(' ');
+      if (combined.includes('تقدیر')) return 'Taghdir';
+      return 'Govahi';
+    }
+
     function syncPublicHeader() {
       const l1 = getTextSetting(siteSettings, 'headerRightLine1').trim();
       const l2 = getTextSetting(siteSettings, 'headerRightLine2').trim();
@@ -4163,9 +4227,11 @@
       badgeEl.textContent = badgeTxt;
       badgeEl.style.display = badgeTxt ? 'inline-block' : 'none';
 
+      const customHeaderTitle = getTextSetting(siteSettings, 'siteHeaderTitleText').trim();
       const centerTitle = getTextSetting(siteSettings, 'headerCenterTitle').trim();
-      document.getElementById('siteHeaderTitle').textContent =
-        centerTitle ? `دریافت ${centerTitle}` : 'دریافت گواهی';
+      const resolvedHeaderTitle = customHeaderTitle || (centerTitle ? `دریافت ${centerTitle}` : 'دریافت گواهی');
+      document.getElementById('siteHeaderTitle').textContent = resolvedHeaderTitle;
+      document.title = badgeTxt ? `${resolvedHeaderTitle} | ${badgeTxt}` : resolvedHeaderTitle;
 
       const subEl = document.getElementById('siteHeaderSubtitle');
       const subTxt = getTextSetting(siteSettings, 'pageSubtitle').trim();
@@ -4177,6 +4243,29 @@
         const fTxt = getTextSetting(siteSettings, 'footerNoteText').trim();
         footerNoteEl.textContent = fTxt;
         footerNoteEl.style.display = fTxt ? 'block' : 'none';
+      }
+
+      const genBtnEl = document.getElementById('generateBtn');
+      if (genBtnEl && !genBtnEl.disabled) {
+        genBtnEl.textContent = getTextSetting(siteSettings, 'generateBtnText').trim() || DEFAULT_CONFIG.generateBtnText;
+      }
+
+      if (resultSuccessBanner) {
+        resultSuccessBanner.textContent = getTextSetting(siteSettings, 'resultSuccessText').trim() || DEFAULT_CONFIG.resultSuccessText;
+      }
+
+      if (printPdfBtn) {
+        printPdfBtn.textContent = getTextSetting(siteSettings, 'printBtnText').trim() || DEFAULT_CONFIG.printBtnText;
+      }
+
+      const resetBtnEl = document.getElementById('resetBtn');
+      if (resetBtnEl) {
+        resetBtnEl.textContent = getTextSetting(siteSettings, 'resetBtnText').trim() || DEFAULT_CONFIG.resetBtnText;
+      }
+
+      const countdownLblEl = document.getElementById('userCountdownLabelText');
+      if (countdownLblEl) {
+        countdownLblEl.textContent = getTextSetting(siteSettings, 'countdownLabelText').trim() || DEFAULT_CONFIG.countdownLabelText;
       }
 
       const noticeBoxEl = document.getElementById('formInfoNotice');
@@ -5363,7 +5452,7 @@
       clearError();
 
       const generateBtn = document.getElementById('generateBtn');
-      const originalBtnText = 'صدور و نمایش گواهی حضور';
+      const originalBtnText = getTextSetting(siteSettings, 'generateBtnText').trim() || DEFAULT_CONFIG.generateBtnText;
 
       const showFullName = siteSettings.showFullNameField !== false;
       const showNationalId = siteSettings.showNationalIdField !== false;
@@ -5406,7 +5495,7 @@
       }
 
       generateBtn.disabled = true;
-      generateBtn.textContent = 'در حال بررسی ظرفیت، ثبت اطلاعات و صدور گواهی...';
+      generateBtn.textContent = 'در حال بررسی ظرفیت، ثبت اطلاعات و صدور...';
 
       let matchedQuota = null;
 
@@ -5540,7 +5629,7 @@
 
       const safeName = (fullNameInput.value.trim() || 'Certificate').replace(/\s+/g, '_');
       const link = document.createElement('a');
-      link.download = `Govahi_${safeName}.png`;
+      link.download = `${getDownloadFilePrefix()}_${safeName}.png`;
       link.href = certCanvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
@@ -5567,7 +5656,7 @@
         const url = URL.createObjectURL(pdfBlob);
         const safeName = (fullNameInput.value.trim() || 'Certificate').replace(/\s+/g, '_');
         const link = document.createElement('a');
-        link.download = `Govahi_${safeName}.pdf`;
+        link.download = `${getDownloadFilePrefix()}_${safeName}.pdf`;
         link.href = url;
         document.body.appendChild(link);
         link.click();
@@ -5580,7 +5669,7 @@
             p_type: 'pdf'
           }).catch(() => {});
         }
-        showToast('فایل PDF تک‌صفحه گواهی با موفقیت دانلود شد.', 'success');
+        showToast('فایل PDF تک‌صفحه با موفقیت دانلود شد.', 'success');
       } catch (err) {
         showToast('خطا در تولید فایل PDF. لطفاً از دکمه چاپ استفاده کنید.', 'error');
       }
@@ -5924,6 +6013,12 @@
       // فیلدهای پنل کاربری (کادر توجه + نمایش/مخفی + عناوین و متن‌های راهنما)
       document.getElementById('formNoticeTitleInput').value = getTextSetting(siteSettings, 'formNoticeTitle');
       document.getElementById('formNoticeTextInput').value = getTextSetting(siteSettings, 'formNoticeText');
+      document.getElementById('siteHeaderTitleInput').value = getTextSetting(siteSettings, 'siteHeaderTitleText');
+      document.getElementById('generateBtnTextInput').value = getTextSetting(siteSettings, 'generateBtnText');
+      document.getElementById('resultSuccessTextInput').value = getTextSetting(siteSettings, 'resultSuccessText');
+      document.getElementById('printBtnTextInput').value = getTextSetting(siteSettings, 'printBtnText');
+      document.getElementById('resetBtnTextInput').value = getTextSetting(siteSettings, 'resetBtnText');
+      document.getElementById('countdownLabelTextInput').value = getTextSetting(siteSettings, 'countdownLabelText');
       document.getElementById('toggleShowFullName').checked = siteSettings.showFullNameField !== false;
       document.getElementById('toggleShowNationalId').checked = siteSettings.showNationalIdField !== false;
       document.getElementById('toggleShowRegion').checked = siteSettings.showRegionField !== false;
@@ -6515,12 +6610,41 @@
       document.getElementById(id).addEventListener('change', syncFieldConfigCardsState);
     });
 
+    // دکمه‌های تغییر سریع حالت صفحه کاربری (گواهی حضور / تقدیرنامه / لوح تقدیر)
+    function applyPortalDocPreset(docName, printName) {
+      document.getElementById('siteHeaderTitleInput').value = `دریافت ${docName}`;
+      document.getElementById('generateBtnTextInput').value = `صدور و نمایش ${docName}`;
+      document.getElementById('resultSuccessTextInput').value = `${docName} شما آماده شد! می‌توانید فایل تصویر یا نسخه PDF آن را ذخیره کنید.`;
+      document.getElementById('printBtnTextInput').value = `چاپ ${printName} (تک‌صفحه A4)`;
+      document.getElementById('resetBtnTextInput').value = `ویرایش مشخصات یا صدور ${docName} جدید`;
+      document.getElementById('countdownLabelTextInput').value = `مهلت باقی‌مانده دریافت ${docName}:`;
+      showToast(`حالت «${docName}» در کادرها اعمال شد. برای ثبت نهایی دکمه ذخیره را بزنید.`, 'success');
+    }
+
+    document.getElementById('presetDocGovahiBtn').addEventListener('click', () => {
+      applyPortalDocPreset('گواهی حضور', 'گواهینامه');
+    });
+
+    document.getElementById('presetDocTaghdirBtn').addEventListener('click', () => {
+      applyPortalDocPreset('تقدیرنامه', 'تقدیرنامه');
+    });
+
+    document.getElementById('presetDocLohBtn').addEventListener('click', () => {
+      applyPortalDocPreset('لوح تقدیر', 'لوح تقدیر');
+    });
+
     // ذخیره تنظیمات و عناوین فیلدهای پنل کاربری
     document.getElementById('saveFormFieldsBtn').addEventListener('click', async () => {
       const nextSettings = {
         ...siteSettings,
         formNoticeTitle: document.getElementById('formNoticeTitleInput').value.trim(),
         formNoticeText: document.getElementById('formNoticeTextInput').value.replace(/\r\n|\r/g, '\n').trim(),
+        siteHeaderTitleText: document.getElementById('siteHeaderTitleInput').value.trim(),
+        generateBtnText: document.getElementById('generateBtnTextInput').value.trim() || DEFAULT_CONFIG.generateBtnText,
+        resultSuccessText: document.getElementById('resultSuccessTextInput').value.trim() || DEFAULT_CONFIG.resultSuccessText,
+        printBtnText: document.getElementById('printBtnTextInput').value.trim() || DEFAULT_CONFIG.printBtnText,
+        resetBtnText: document.getElementById('resetBtnTextInput').value.trim() || DEFAULT_CONFIG.resetBtnText,
+        countdownLabelText: document.getElementById('countdownLabelTextInput').value.trim() || DEFAULT_CONFIG.countdownLabelText,
         showFullNameField: document.getElementById('toggleShowFullName').checked,
         showNationalIdField: document.getElementById('toggleShowNationalId').checked,
         showRegionField: document.getElementById('toggleShowRegion').checked,
@@ -6534,12 +6658,18 @@
         regionCodeLabel: document.getElementById('labelRegionCodeInput').value.trim(),
         regionCodePlaceholder: document.getElementById('placeholderRegionCodeInput').value.trim()
       };
-      await saveSettingsToServer(nextSettings, 'تنظیمات، کادر توجه و عناوین فیلدهای پنل کاربری در سرور ذخیره شد.');
+      await saveSettingsToServer(nextSettings, 'تنظیمات و متون صفحه کاربری با موفقیت در سرور ذخیره شد.');
     });
 
     document.getElementById('resetFormFieldsBtn').addEventListener('click', () => {
       document.getElementById('formNoticeTitleInput').value = DEFAULT_CONFIG.formNoticeTitle;
       document.getElementById('formNoticeTextInput').value = DEFAULT_CONFIG.formNoticeText;
+      document.getElementById('siteHeaderTitleInput').value = DEFAULT_CONFIG.siteHeaderTitleText;
+      document.getElementById('generateBtnTextInput').value = DEFAULT_CONFIG.generateBtnText;
+      document.getElementById('resultSuccessTextInput').value = DEFAULT_CONFIG.resultSuccessText;
+      document.getElementById('printBtnTextInput').value = DEFAULT_CONFIG.printBtnText;
+      document.getElementById('resetBtnTextInput').value = DEFAULT_CONFIG.resetBtnText;
+      document.getElementById('countdownLabelTextInput').value = DEFAULT_CONFIG.countdownLabelText;
       document.getElementById('toggleShowFullName').checked = true;
       document.getElementById('toggleShowNationalId').checked = true;
       document.getElementById('toggleShowRegion').checked = true;
@@ -7215,7 +7345,7 @@
       if (!currentModalRecord) return;
       const safeName = (currentModalRecord.fullName || 'Certificate').replace(/\s+/g, '_');
       const link = document.createElement('a');
-      link.download = `Govahi_${safeName}.png`;
+      link.download = `${getDownloadFilePrefix()}_${safeName}.png`;
       link.href = adminModalCanvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
