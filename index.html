@@ -2678,9 +2678,9 @@
                     <button type="button" class="token-chip" data-token="{{منطقه}}">+ {{منطقه}}</button>
                     <button type="button" class="token-chip" data-token="{{تاریخ}}">+ {{تاریخ}}</button>
                   </div>
-                  <textarea id="cfgBodyTemplate" rows="5"></textarea>
+                  <textarea id="cfgBodyTemplate" rows="6"></textarea>
                   <p class="helper-note">
-                    متغیرهای <strong>{{نام}}</strong>، <strong>{{کد_ملی}}</strong> و <strong>{{منطقه}}</strong> به‌صورت خودکار برجسته شده و خط نقطه‌چین در زیر آن‌ها نمایش داده می‌شود.
+                    متغیرهای <strong>{{نام}}</strong>، <strong>{{کد_ملی}}</strong> و <strong>{{منطقه}}</strong> به‌صورت خودکار برجسته شده و خط نقطه‌چین در زیر آن‌ها نمایش داده می‌شود. کلید <strong>Enter</strong> (رفتن به خط بعدی و فاصله بین پاراگراف‌ها) و متن‌های چندخطی پیست‌شده دقیقاً روی گواهی اعمال می‌شوند.
                   </p>
                 </div>
 
@@ -4538,22 +4538,47 @@
 
       const tokens = [];
       for (const seg of segments) {
-        const parts = seg.text.split(/(\s+)/).filter(p => p.length > 0);
-        for (const p of parts) {
-          tokens.push({
-            text: p,
-            isSpace: /^\s+$/.test(p),
-            highlight: Boolean(seg.highlight)
-          });
+        const normalized = String(seg.text || '').replace(/\r\n|\r|\u2028|\u2029/g, '\n');
+        const nlParts = normalized.split(/(\n)/);
+        for (const chunk of nlParts) {
+          if (!chunk) continue;
+          if (chunk === '\n') {
+            tokens.push({ isNewline: true });
+            continue;
+          }
+          const parts = chunk.split(/([ \t\u00A0]+)/).filter(p => p.length > 0);
+          for (const p of parts) {
+            const isSpace = /^[ \t\u00A0]+$/.test(p);
+            tokens.push({
+              text: isSpace ? p.replace(/\t/g, '    ').replace(/\u00A0/g, ' ') : p,
+              isSpace,
+              isNewline: false,
+              highlight: Boolean(seg.highlight)
+            });
+          }
         }
       }
 
       const lines = [];
       let currentLine = [];
       let currentWidth = 0;
+      let isWrappedContinuation = false;
 
       for (const tok of tokens) {
-        if (currentLine.length === 0 && tok.isSpace) continue;
+        if (tok.isNewline) {
+          while (currentLine.length > 0 && currentLine[currentLine.length - 1].isSpace) {
+            currentLine.pop();
+          }
+          lines.push(currentLine);
+          currentLine = [];
+          currentWidth = 0;
+          isWrappedContinuation = false;
+          continue;
+        }
+
+        if (currentLine.length === 0 && tok.isSpace && isWrappedContinuation) {
+          continue;
+        }
 
         targetCtx.font = tok.highlight ? boldFont : normalFont;
         const tokW = targetCtx.measureText(tok.text).width;
@@ -4565,6 +4590,7 @@
           lines.push(currentLine);
           currentLine = [tok];
           currentWidth = tokW;
+          isWrappedContinuation = true;
         } else {
           currentLine.push(tok);
           currentWidth += tokW;
@@ -4581,12 +4607,21 @@
       return { lines, normalFont, boldFont };
     }
 
+    function calcRichLinesHeight(lines, lineHeight) {
+      const emptyLineHeight = Math.round(lineHeight * 0.65);
+      let total = 0;
+      for (const line of lines) {
+        total += (line.length === 0) ? emptyLineHeight : lineHeight;
+      }
+      return total;
+    }
+
     function drawRichRtlParagraph(targetCtx, segments, rightX, startY, maxWidth, maxBottomY, palette, baseFontSize = 28) {
       let fontSize = Math.max(15, Number(baseFontSize) || 28);
       let lineHeight = Math.round(fontSize * (60 / 28));
       let layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize);
 
-      while (fontSize > 14 && startY + layout.lines.length * lineHeight > maxBottomY) {
+      while (fontSize > 14 && startY + calcRichLinesHeight(layout.lines, lineHeight) > maxBottomY) {
         fontSize -= 1.2;
         lineHeight = Math.round(fontSize * 2.05);
         layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize);
@@ -4596,8 +4631,14 @@
       targetCtx.textAlign = 'right';
       targetCtx.textBaseline = 'alphabetic';
 
+      const emptyLineHeight = Math.round(lineHeight * 0.65);
       let y = startY;
       for (const line of layout.lines) {
+        if (line.length === 0) {
+          y += emptyLineHeight;
+          continue;
+        }
+
         const runs = [];
         for (const tok of line) {
           if (runs.length > 0 && runs[runs.length - 1].highlight === tok.highlight) {
@@ -4652,7 +4693,8 @@
       const headerRightLine2 = getTextSetting(cfg, 'headerRightLine2').trim();
       const headerCenterTitle = getTextSetting(cfg, 'headerCenterTitle').trim();
       const greetingLine = getTextSetting(cfg, 'greetingLine').trim();
-      const bodyTemplate = getTextSetting(cfg, 'bodyTemplate').trim();
+      const rawBodyTemplate = getTextSetting(cfg, 'bodyTemplate').replace(/\r\n|\r|\u2028|\u2029/g, '\n');
+      const bodyTemplate = rawBodyTemplate.trim().length > 0 ? rawBodyTemplate.replace(/\n+$/g, '') : '';
       const noticeText = getTextSetting(cfg, 'noticeText').trim();
       const letterNumber = getTextSetting(cfg, 'letterNumber').trim();
       const letterDate = getTextSetting(cfg, 'letterDate').trim();
@@ -5746,7 +5788,7 @@
         headerCenterTitle: document.getElementById('cfgHeaderCenter').value.trim(),
         pageSubtitle: document.getElementById('cfgPageSubtitle').value.trim(),
         greetingLine: document.getElementById('cfgGreetingLine').value.trim(),
-        bodyTemplate: document.getElementById('cfgBodyTemplate').value.trim(),
+        bodyTemplate: (function(v){ const r = String(v || '').replace(/\r\n|\r|\u2028|\u2029/g, '\n'); return r.trim().length > 0 ? r.replace(/\n+$/g, '') : ''; })(document.getElementById('cfgBodyTemplate').value),
         noticeText: document.getElementById('cfgNoticeText').value.trim(),
         letterNumber: document.getElementById('cfgLetterNumber').value.trim(),
         letterDate: document.getElementById('cfgLetterDate').value.trim(),
