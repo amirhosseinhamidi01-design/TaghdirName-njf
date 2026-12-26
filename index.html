@@ -2084,8 +2084,8 @@
 
         <!-- فرم ورود اطلاعات شرکت‌کننده -->
         <form id="certForm" novalidate>
-          <div class="info-notice">
-            <strong>توجه:</strong> لطفاً مشخصات خود را دقیق و با حروف فارسی وارد کنید. در صورت عدم صحت اطلاعات ثبت‌شده توسط شرکت‌کننده، گواهی صادره فاقد اعتبار خواهد بود.
+          <div class="info-notice" id="formInfoNotice">
+            <strong id="formInfoNoticeTitle">توجه:</strong> <span id="formInfoNoticeText">لطفاً مشخصات خود را دقیق و با حروف فارسی وارد کنید. در صورت عدم صحت اطلاعات ثبت‌شده توسط شرکت‌کننده، گواهی صادره فاقد اعتبار خواهد بود.</span>
           </div>
 
           <div class="form-grid two-col">
@@ -2318,6 +2318,20 @@
                 <div>
                   <div class="setting-card-title">تنظیم و ویرایش فیلدهای پنل کاربری</div>
                   <div class="setting-card-desc">مشخص کنید کدام فیلدها در فرم صفحه کاربران نمایش داده شوند و عنوان یا متن راهنمای هر فیلد را به دلخواه ویرایش کنید (مثلاً «فقط نام» یا «فقط کد پرسنلی»).</div>
+                </div>
+              </div>
+
+              <!-- ویرایش متن کادر زرد «توجه» بالای فرم صفحه کاربران -->
+              <div class="info-notice" style="margin-bottom: 14px;">
+                <div class="form-grid two-col" style="gap: 10px;">
+                  <div class="field" style="gap: 4px;">
+                    <label for="formNoticeTitleInput" style="font-size: 13px;">عنوان کادر زرد بالای فرم (اختیاری)</label>
+                    <input type="text" id="formNoticeTitleInput" placeholder="مثلاً: توجه: یا راهنما:" style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;" />
+                  </div>
+                  <div class="field full-width" style="gap: 4px;">
+                    <label for="formNoticeTextInput" style="font-size: 13px;">متن کادر زرد «توجه» در صفحه کاربران (خالی = مخفی شدن کامل کادر)</label>
+                    <textarea id="formNoticeTextInput" rows="2" placeholder="متن راهنما یا تذکر بالای فرم کاربران..." style="padding: 9px 11px; font-size: 13.5px; background: #FFFFFF;"></textarea>
+                  </div>
                 </div>
               </div>
 
@@ -3121,6 +3135,8 @@
       customSigData: null,
       footerLogoData: null,
       // تنظیمات نمایش فیلدهای پنل کاربری و سهمیه ۴۱ ناحیه/منطقه
+      formNoticeTitle: 'توجه:',
+      formNoticeText: 'لطفاً مشخصات خود را دقیق و با حروف فارسی وارد کنید. در صورت عدم صحت اطلاعات ثبت‌شده توسط شرکت‌کننده، گواهی صادره فاقد اعتبار خواهد بود.',
       showFullNameField: true,
       showNationalIdField: true,
       showRegionField: true,
@@ -4161,6 +4177,27 @@
         const fTxt = getTextSetting(siteSettings, 'footerNoteText').trim();
         footerNoteEl.textContent = fTxt;
         footerNoteEl.style.display = fTxt ? 'block' : 'none';
+      }
+
+      const noticeBoxEl = document.getElementById('formInfoNotice');
+      const noticeTitleEl = document.getElementById('formInfoNoticeTitle');
+      const noticeTextEl = document.getElementById('formInfoNoticeText');
+      if (noticeBoxEl && noticeTitleEl && noticeTextEl) {
+        const nTitle = getTextSetting(siteSettings, 'formNoticeTitle').trim();
+        const nText = getTextSetting(siteSettings, 'formNoticeText').replace(/\r\n|\r/g, '\n').trim();
+        if (!nText) {
+          noticeBoxEl.style.display = 'none';
+        } else {
+          noticeBoxEl.style.display = 'block';
+          if (nTitle) {
+            noticeTitleEl.textContent = nTitle + ' ';
+            noticeTitleEl.style.display = 'inline';
+          } else {
+            noticeTitleEl.textContent = '';
+            noticeTitleEl.style.display = 'none';
+          }
+          noticeTextEl.innerHTML = escapeHtml(nText).replace(/\n/g, '<br />');
+        }
       }
     }
 
@@ -5884,7 +5921,9 @@
       document.getElementById('deadlineDatetimeInput').value = siteSettings.deadline ? toDatetimeLocalValue(siteSettings.deadline) : '';
       document.getElementById('shamsiDeadlinePreview').textContent = siteSettings.deadline ? formatPersianDateTime(siteSettings.deadline) : 'تنظیم نشده';
 
-      // فیلدهای پنل کاربری (نمایش/مخفی + عناوین و متن‌های راهنما)
+      // فیلدهای پنل کاربری (کادر توجه + نمایش/مخفی + عناوین و متن‌های راهنما)
+      document.getElementById('formNoticeTitleInput').value = getTextSetting(siteSettings, 'formNoticeTitle');
+      document.getElementById('formNoticeTextInput').value = getTextSetting(siteSettings, 'formNoticeText');
       document.getElementById('toggleShowFullName').checked = siteSettings.showFullNameField !== false;
       document.getElementById('toggleShowNationalId').checked = siteSettings.showNationalIdField !== false;
       document.getElementById('toggleShowRegion').checked = siteSettings.showRegionField !== false;
@@ -6480,6 +6519,8 @@
     document.getElementById('saveFormFieldsBtn').addEventListener('click', async () => {
       const nextSettings = {
         ...siteSettings,
+        formNoticeTitle: document.getElementById('formNoticeTitleInput').value.trim(),
+        formNoticeText: document.getElementById('formNoticeTextInput').value.replace(/\r\n|\r/g, '\n').trim(),
         showFullNameField: document.getElementById('toggleShowFullName').checked,
         showNationalIdField: document.getElementById('toggleShowNationalId').checked,
         showRegionField: document.getElementById('toggleShowRegion').checked,
@@ -6493,10 +6534,12 @@
         regionCodeLabel: document.getElementById('labelRegionCodeInput').value.trim(),
         regionCodePlaceholder: document.getElementById('placeholderRegionCodeInput').value.trim()
       };
-      await saveSettingsToServer(nextSettings, 'تنظیمات و عناوین فیلدهای پنل کاربری در سرور ذخیره شد.');
+      await saveSettingsToServer(nextSettings, 'تنظیمات، کادر توجه و عناوین فیلدهای پنل کاربری در سرور ذخیره شد.');
     });
 
     document.getElementById('resetFormFieldsBtn').addEventListener('click', () => {
+      document.getElementById('formNoticeTitleInput').value = DEFAULT_CONFIG.formNoticeTitle;
+      document.getElementById('formNoticeTextInput').value = DEFAULT_CONFIG.formNoticeText;
       document.getElementById('toggleShowFullName').checked = true;
       document.getElementById('toggleShowNationalId').checked = true;
       document.getElementById('toggleShowRegion').checked = true;
