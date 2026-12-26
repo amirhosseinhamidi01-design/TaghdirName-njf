@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>گواهی حضور در وبینار | دبیرخانه بازی و یادگیری شهرستان نجف‌آباد</title>
-  <!-- فونت فارسی وزیرمتن از CDN پایدار -->
+  <!-- فونت فارسی وزیرمتن + ۳ فونت کم‌حجم وب ویژه گواهی و تقدیرنامه (بارگذاری فقط در صورت استفاده) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Lalezar&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --navy: #1B365D;
@@ -1902,6 +1905,58 @@
       border-radius: 9px;
     }
 
+    /* دستگیره تغییر اندازه تک‌تک بخش‌ها + کنترل فونت و بولد */
+    .section-resize-handle {
+      position: absolute;
+      bottom: -8px;
+      left: -8px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #D97706;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      cursor: nesw-resize;
+      pointer-events: auto;
+      touch-action: none;
+      z-index: 10;
+      display: none;
+    }
+
+    .section-drag-box.selected .section-resize-handle {
+      display: block;
+    }
+
+    .section-style-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #FCD34D;
+    }
+
+    @media (min-width: 580px) {
+      .section-style-row {
+        grid-template-columns: 1.35fr 1fr;
+        align-items: end;
+      }
+    }
+
+    .section-font-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .section-font-wrap select {
+      flex: 1 1 160px;
+      padding: 8px 10px !important;
+      font-size: 13.5px !important;
+      background: #FFFFFF;
+    }
+
     /* بهینه‌سازی دقیق برای نمایش عمودی گوشی موبایل */
     @media (max-width: 540px) {
       body {
@@ -2599,10 +2654,10 @@
                   </div>
                 </div>
 
-                <!-- کنترل دقیق جابجایی بخش انتخاب‌شده -->
+                <!-- کنترل دقیق جابجایی، اندازه، فونت و بولد بخش انتخاب‌شده -->
                 <div class="section-nudge-panel" id="sectionNudgePanel">
                   <div class="section-nudge-top">
-                    <select id="activeSectionSelect" aria-label="انتخاب بخش برای جابجایی">
+                    <select id="activeSectionSelect" aria-label="انتخاب بخش برای ویرایش و جابجایی">
                       <option value="headerRight">عنوان بالای راست</option>
                       <option value="headerCenter">عنوان اصلی وسط گواهی</option>
                       <option value="letterMeta">شماره و تاریخ نامه</option>
@@ -2631,10 +2686,40 @@
                       </div>
                       <input type="range" id="sectionOffsetYInput" min="-450" max="450" value="0" />
                     </div>
+                    <div class="range-field full-width" style="margin-bottom: 0;">
+                      <div class="range-header">
+                        <span>اندازه این بخش (کوچک / بزرگ)</span>
+                        <span id="sectionScaleVal">۱۰۰٪</span>
+                      </div>
+                      <input type="range" id="sectionScaleInput" min="50" max="180" value="100" />
+                    </div>
+                  </div>
+
+                  <div class="section-style-row" id="sectionTextStyleControls">
+                    <div class="field" style="gap: 4px;">
+                      <label for="sectionFontSelect" style="font-size: 12.5px;">مدل قلم (فونت) این بخش</label>
+                      <div class="section-font-wrap">
+                        <select id="sectionFontSelect">
+                          <option value="vazirmatn">وزیرمتن (رسمی و مدرن - پیش‌فرض)</option>
+                          <option value="nazanin">نسخ رسمی / شبیه نازنین (امیری)</option>
+                          <option value="nastaliq">نستعلیق (خوشنویسی تقدیرنامه)</option>
+                          <option value="lalezar">لاله‌زار (تیتر تشریفاتی)</option>
+                        </select>
+                        <button type="button" class="btn btn-xs btn-outline" id="applyFontAllSectionsBtn" title="اعمال همین فونت به تمام بخش‌های گواهی">اعمال به همه</button>
+                      </div>
+                    </div>
+
+                    <div class="inline-switch-row" style="padding: 8px 11px;">
+                      <span class="inline-switch-label" style="font-size: 12.5px;">بولد (ضخیم و کلفت کردن متن)</span>
+                      <label class="switch" title="ضخیم و پررنگ‌تر کردن متن این بخش">
+                        <input type="checkbox" id="sectionBoldToggle" />
+                        <span class="slider"></span>
+                      </label>
+                    </div>
                   </div>
                 </div>
 
-                <p class="helper-note">در حالت <strong>«جابجایی تک‌تک بخش‌ها»</strong> می‌توانید هر نوشته (عنوان، شماره و تاریخ، سلام، متن اصلی، کادر توجه، امضا و امضاکننده) را جداگانه روی پیش‌نمایش بگیرید و بکشید. کادرهای راهنما فقط در پیش‌نمایش مدیریت دیده می‌شوند و در گواهی کاربران چاپ نمی‌شوند.</p>
+                <p class="helper-note">در حالت <strong>«جابجایی تک‌تک بخش‌ها»</strong> روی هر بخش کلیک کنید تا انتخاب شود؛ سپس می‌توانید آن را روی پیش‌نمایش بکشید، با دایره نارنجی گوشه پایین-چپ یا اسلایدر بزرگ و کوچکش کنید، و فونت یا حالت بولد (کلفت) آن را تغییر دهید.</p>
               </div>
             </div>
 
@@ -2759,6 +2844,11 @@
                     <button type="button" class="btn btn-xs btn-ghost" id="resetFooterLogoBtn">بازگردانی لوگو</button>
                   </div>
                 </div>
+
+                <div class="field full-width">
+                  <label for="cfgFooterNoteText">متن زیر لوگوی پایین صفحه کاربران (خالی = مخفی)</label>
+                  <input type="text" id="cfgFooterNoteText" placeholder="مثلاً: دبیرخانه بازی و یادگیری • مدیریت آموزش و پرورش شهرستان نجف‌آباد" />
+                </div>
               </div>
 
               <div class="form-grid two-col" style="margin-bottom: 12px;">
@@ -2788,7 +2878,7 @@
               </div>
 
               <div>
-                <button type="button" class="btn btn-outline" id="saveSigPositionBtn">ذخیره تنظیمات امضا</button>
+                <button type="button" class="btn btn-outline" id="saveSigPositionBtn">ذخیره تنظیمات امضا و فوتر پایین سایت</button>
               </div>
             </div>
 
@@ -2816,7 +2906,7 @@
       </div>
     </div>
     <div class="footer-meta-row">
-      <p class="footer-note">دبیرخانه بازی و یادگیری • مدیریت آموزش و پرورش شهرستان نجف‌آباد</p>
+      <p class="footer-note" id="siteFooterNote">دبیرخانه بازی و یادگیری • مدیریت آموزش و پرورش شهرستان نجف‌آباد</p>
       <button type="button" class="admin-entry-btn" id="openAdminLoginBtn" title="ورود مدیر سامانه">
         🔒 ورود مدیر سامانه
       </button>
@@ -3018,14 +3108,15 @@
       contentPadLeft: 125,
       contentTextScale: 100,
       sectionOffsets: {
-        headerRight: { x: 0, y: 0 },
-        headerCenter: { x: 0, y: 0 },
-        letterMeta: { x: 0, y: 0 },
-        greeting: { x: 0, y: 0 },
-        body: { x: 0, y: 0 },
-        notice: { x: 0, y: 0 },
-        signer: { x: 0, y: 0 }
+        headerRight: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+        headerCenter: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+        letterMeta: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+        greeting: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+        body: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+        notice: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+        signer: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false }
       },
+      footerNoteText: 'دبیرخانه بازی و یادگیری • مدیریت آموزش و پرورش شهرستان نجف‌آباد',
       customBgData: null,
       customSigData: null,
       footerLogoData: null,
@@ -3620,14 +3711,92 @@
     ];
     let previewGuideMode = 'frame'; // 'frame' | 'sections' | 'none'
     let activeSectionKey = 'body';
+    const CERT_FONTS = {
+      vazirmatn: {
+        family: "Vazirmatn, Tahoma, Arial, sans-serif",
+        loadName: "Vazirmatn",
+        lineHeightRatio: 60 / 28,
+        singleWeight: false
+      },
+      nazanin: {
+        family: "Amiri, 'B Nazanin', Vazirmatn, Georgia, serif",
+        loadName: "Amiri",
+        lineHeightRatio: 62 / 28,
+        singleWeight: false
+      },
+      nastaliq: {
+        family: "'Noto Nastaliq Urdu', 'IranNastaliq', Amiri, serif",
+        loadName: "Noto Nastaliq Urdu",
+        lineHeightRatio: 74 / 28,
+        singleWeight: false
+      },
+      lalezar: {
+        family: "Lalezar, Vazirmatn, Tahoma, sans-serif",
+        loadName: "Lalezar",
+        lineHeightRatio: 60 / 28,
+        singleWeight: true
+      }
+    };
+
+    function getCertFontDef(fontId) {
+      return CERT_FONTS[fontId] || CERT_FONTS.vazirmatn;
+    }
+
+    function buildCanvasFont(weight, sizePx, fontId) {
+      const f = getCertFontDef(fontId);
+      const w = f.singleWeight ? 400 : weight;
+      const sz = Math.max(10, Math.round(sizePx * 10) / 10);
+      return `${w} ${sz}px ${f.family}`;
+    }
+
+    function renderCanvasText(targetCtx, text, x, y, maxWidth, color, extraBold, sizePx) {
+      targetCtx.fillStyle = color;
+      if (maxWidth !== null && maxWidth !== undefined) {
+        targetCtx.fillText(text, x, y, maxWidth);
+      } else {
+        targetCtx.fillText(text, x, y);
+      }
+      if (extraBold) {
+        targetCtx.save();
+        targetCtx.strokeStyle = color;
+        targetCtx.lineWidth = Math.max(0.75, sizePx * 0.036);
+        targetCtx.lineJoin = 'round';
+        if (maxWidth !== null && maxWidth !== undefined) {
+          targetCtx.strokeText(text, x, y, maxWidth);
+        } else {
+          targetCtx.strokeText(text, x, y);
+        }
+        targetCtx.restore();
+      }
+    }
+
+    async function ensureSectionFontsLoaded(secOff) {
+      if (!document.fonts || !document.fonts.load) return;
+      const usedIds = new Set();
+      for (const k of Object.keys(secOff)) {
+        const fid = secOff[k] && secOff[k].font ? secOff[k].font : 'vazirmatn';
+        if (fid !== 'vazirmatn' && CERT_FONTS[fid]) usedIds.add(fid);
+      }
+      if (usedIds.size === 0) return;
+      const tasks = [];
+      for (const fid of usedIds) {
+        const f = CERT_FONTS[fid];
+        tasks.push(document.fonts.load(`400 28px "${f.loadName}"`).catch(() => {}));
+        if (!f.singleWeight) {
+          tasks.push(document.fonts.load(`700 28px "${f.loadName}"`).catch(() => {}));
+        }
+      }
+      await Promise.all(tasks);
+    }
+
     let draftSectionOffsets = {
-      headerRight: { x: 0, y: 0 },
-      headerCenter: { x: 0, y: 0 },
-      letterMeta: { x: 0, y: 0 },
-      greeting: { x: 0, y: 0 },
-      body: { x: 0, y: 0 },
-      notice: { x: 0, y: 0 },
-      signer: { x: 0, y: 0 }
+      headerRight: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+      headerCenter: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+      letterMeta: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+      greeting: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+      body: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+      notice: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false },
+      signer: { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false }
     };
     let lastAdminSectionBoxes = {};
 
@@ -3640,9 +3809,13 @@
       const out = {};
       for (const k of ['headerRight', 'headerCenter', 'letterMeta', 'greeting', 'body', 'notice', 'signer']) {
         const item = src && src[k] && typeof src[k] === 'object' ? src[k] : {};
+        const rawScale = Number(item.scale);
         out[k] = {
           x: Number.isFinite(Number(item.x)) ? Math.round(Number(item.x)) : 0,
-          y: Number.isFinite(Number(item.y)) ? Math.round(Number(item.y)) : 0
+          y: Number.isFinite(Number(item.y)) ? Math.round(Number(item.y)) : 0,
+          scale: Number.isFinite(rawScale) && rawScale > 0 ? Math.max(50, Math.min(180, Math.round(rawScale))) : 100,
+          font: (typeof item.font === 'string' && CERT_FONTS[item.font]) ? item.font : 'vazirmatn',
+          bold: Boolean(item.bold)
         };
       }
       return out;
@@ -3982,6 +4155,13 @@
       const subTxt = getTextSetting(siteSettings, 'pageSubtitle').trim();
       subEl.textContent = subTxt;
       subEl.style.display = subTxt ? 'block' : 'none';
+
+      const footerNoteEl = document.getElementById('siteFooterNote');
+      if (footerNoteEl) {
+        const fTxt = getTextSetting(siteSettings, 'footerNoteText').trim();
+        footerNoteEl.textContent = fTxt;
+        footerNoteEl.style.display = fTxt ? 'block' : 'none';
+      }
     }
 
     function getPortalAccessState() {
@@ -4532,9 +4712,9 @@
     /* =====================================================================
        رسم پاراگراف فارسی و گواهینامه کامل روی Canvas (1600x1131)
        ===================================================================== */
-    function layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize) {
-      const normalFont = `400 ${fontSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      const boldFont = `700 ${fontSize + 1}px Vazirmatn, Tahoma, Arial, sans-serif`;
+    function layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize, fontId = 'vazirmatn', isBold = false) {
+      const normalFont = buildCanvasFont(isBold ? 700 : 400, fontSize, fontId);
+      const boldFont = buildCanvasFont(isBold ? 800 : 700, fontSize + 1, fontId);
 
       const tokens = [];
       for (const seg of segments) {
@@ -4616,15 +4796,17 @@
       return total;
     }
 
-    function drawRichRtlParagraph(targetCtx, segments, rightX, startY, maxWidth, maxBottomY, palette, baseFontSize = 28) {
-      let fontSize = Math.max(15, Number(baseFontSize) || 28);
-      let lineHeight = Math.round(fontSize * (60 / 28));
-      let layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize);
+    function drawRichRtlParagraph(targetCtx, segments, rightX, startY, maxWidth, maxBottomY, palette, baseFontSize = 28, fontId = 'vazirmatn', isBold = false) {
+      const fDef = getCertFontDef(fontId);
+      const lhMult = fDef.lineHeightRatio || (60 / 28);
+      let fontSize = Math.max(13, Number(baseFontSize) || 28);
+      let lineHeight = Math.round(fontSize * lhMult);
+      let layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize, fontId, isBold);
 
-      while (fontSize > 14 && startY + calcRichLinesHeight(layout.lines, lineHeight) > maxBottomY) {
+      while (fontSize > 13 && startY + calcRichLinesHeight(layout.lines, lineHeight) > maxBottomY) {
         fontSize -= 1.2;
-        lineHeight = Math.round(fontSize * 2.05);
-        layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize);
+        lineHeight = Math.round(fontSize * Math.max(2.05, lhMult * 0.96));
+        layout = layoutRichRtlLines(targetCtx, segments, maxWidth, fontSize, fontId, isBold);
       }
 
       targetCtx.direction = 'rtl';
@@ -4653,8 +4835,9 @@
           targetCtx.font = run.highlight ? layout.boldFont : layout.normalFont;
           const runWidth = targetCtx.measureText(run.text).width;
 
-          targetCtx.fillStyle = run.highlight ? palette.highlightText : palette.bodyText;
-          targetCtx.fillText(run.text, cursorX, y);
+          const runColor = run.highlight ? palette.highlightText : palette.bodyText;
+          const needsStroke = isBold && (fDef.singleWeight || run.highlight || fontId === 'nastaliq' || fontId === 'nazanin');
+          renderCanvasText(targetCtx, run.text, cursorX, y, undefined, runColor, needsStroke, fontSize);
 
           if (run.highlight && run.text.trim().length > 0) {
             targetCtx.save();
@@ -4701,6 +4884,7 @@
       const signerName = getTextSetting(cfg, 'signerName').trim();
       const signerTitle = getTextSetting(cfg, 'signerTitle').trim();
       const secOff = cloneSectionOffsets(cfg.sectionOffsets);
+      await ensureSectionFontsLoaded(secOff);
 
       const hasCustomBg = Boolean(customBgImageObj);
       const themeId = cfg.certTheme || 'classic-navy';
@@ -4807,52 +4991,58 @@
       const dividerY = boxTop + 158 * hRatio;
 
       // ۳-الف) عنوان بالای راست
-      const sideMaxW = boxW * 0.27;
       if (headerRightLine1 || headerRightLine2) {
-        const hrX = boxRight - 3 + secOff.headerRight.x;
-        const hrY1 = headerRow1Y + secOff.headerRight.y;
-        const hrY2 = headerRow2Y + secOff.headerRight.y;
+        const s = secOff.headerRight;
+        const sMul = s.scale / 100;
+        const sideMaxW = Math.min(boxW * 0.48, boxW * 0.27 * Math.max(1, sMul));
+        const hrX = boxRight - 3 + s.x;
+        const hrY1 = headerRow1Y + s.y;
+        const hrGap = (headerRow2Y - headerRow1Y) * Math.max(0.8, sMul);
+        const hrY2 = hrY1 + hrGap;
+        const sz1 = Math.round(24 * uiScale * sMul);
+        const sz2 = Math.round(22 * uiScale * sMul);
         let maxW = 0;
 
         targetCtx.textAlign = 'right';
         if (headerRightLine1) {
-          targetCtx.fillStyle = palette.primary;
-          targetCtx.font = `700 ${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          targetCtx.font = buildCanvasFont(s.bold ? 900 : 700, sz1, s.font);
           maxW = Math.max(maxW, Math.min(sideMaxW, targetCtx.measureText(headerRightLine1).width));
-          targetCtx.fillText(headerRightLine1, hrX, hrY1, sideMaxW);
+          renderCanvasText(targetCtx, headerRightLine1, hrX, hrY1, sideMaxW, palette.primary, s.bold, sz1);
         }
         if (headerRightLine2) {
-          targetCtx.fillStyle = palette.subText;
-          targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          targetCtx.font = buildCanvasFont(s.bold ? 800 : 600, sz2, s.font);
           maxW = Math.max(maxW, Math.min(sideMaxW, targetCtx.measureText(headerRightLine2).width));
-          targetCtx.fillText(headerRightLine2, hrX, headerRightLine1 ? hrY2 : hrY1, sideMaxW);
+          renderCanvasText(targetCtx, headerRightLine2, hrX, headerRightLine1 ? hrY2 : hrY1, sideMaxW, palette.subText, s.bold, sz2);
         }
 
         if (outBoxes) {
           const bW = Math.max(140, maxW + 24);
-          const bTop = hrY1 - 22 * uiScale;
-          const bH = (headerRightLine1 && headerRightLine2 ? (hrY2 - hrY1) : 0) + 46 * uiScale;
+          const bTop = hrY1 - sz1 * 0.95;
+          const bH = (headerRightLine1 && headerRightLine2 ? hrGap : 0) + (sz1 + sz2) * 0.98;
           outBoxes.headerRight = { x: hrX - bW + 10, y: bTop, w: bW, h: Math.max(44, bH) };
         }
       }
 
       // ۳-ب) عنوان اصلی وسط گواهی + تزیین
       if (headerCenterTitle) {
-        const hcX = boxCenterX + secOff.headerCenter.x;
-        const hcY = headerTitleY + secOff.headerCenter.y;
-        const hcOrnY = ornamentY + secOff.headerCenter.y;
-        const titleMaxW = boxW * 0.46;
+        const s = secOff.headerCenter;
+        const sMul = s.scale / 100;
+        const hcX = boxCenterX + s.x;
+        const hcY = headerTitleY + s.y;
+        const ornOffset = (ornamentY - headerTitleY) * Math.max(0.85, sMul);
+        const hcOrnY = hcY + ornOffset;
+        const titleMaxW = Math.min(boxW * 0.92, boxW * 0.46 * Math.max(1, sMul));
+        const szTitle = Math.round(46 * uiScale * sMul);
 
         targetCtx.textAlign = 'center';
-        targetCtx.fillStyle = palette.primary;
-        targetCtx.font = `800 ${Math.round(46 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        targetCtx.font = buildCanvasFont(s.bold ? 900 : 800, szTitle, s.font);
         const measuredTitleW = Math.min(titleMaxW, targetCtx.measureText(headerCenterTitle).width);
-        targetCtx.fillText(headerCenterTitle, hcX, hcY, titleMaxW);
+        renderCanvasText(targetCtx, headerCenterTitle, hcX, hcY, titleMaxW, palette.primary, s.bold, szTitle);
 
-        const ornHalfW = Math.min(210 * uiScale, boxW * 0.16);
-        const ornGap = Math.max(16, 24 * uiScale);
+        const ornHalfW = Math.min(210 * uiScale * sMul, boxW * 0.34);
+        const ornGap = Math.max(16, 24 * uiScale * sMul);
         targetCtx.strokeStyle = palette.accent;
-        targetCtx.lineWidth = Math.max(1.5, 2.5 * uiScale);
+        targetCtx.lineWidth = Math.max(1.5, 2.5 * uiScale * Math.min(1.4, sMul));
         targetCtx.beginPath();
         targetCtx.moveTo(hcX - ornHalfW, hcOrnY);
         targetCtx.lineTo(hcX - ornGap, hcOrnY);
@@ -4861,27 +5051,29 @@
         targetCtx.stroke();
 
         targetCtx.fillStyle = palette.accent;
-        targetCtx.font = `${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        targetCtx.font = `${Math.round(24 * uiScale * sMul)}px Vazirmatn, Tahoma, Arial, sans-serif`;
         targetCtx.fillText('✦', hcX, hcOrnY + 1);
 
         if (outBoxes) {
           const bW = Math.max(measuredTitleW + 30, ornHalfW * 2 + 24);
           outBoxes.headerCenter = {
             x: hcX - bW / 2,
-            y: hcY - 34 * uiScale,
+            y: hcY - szTitle * 0.78,
             w: bW,
-            h: Math.max(70, (hcOrnY - hcY) + 56 * uiScale)
+            h: Math.max(70, ornOffset + szTitle * 1.15)
           };
         }
       }
 
       // ۳-ج) شماره و تاریخ نامه (بالا چپ)
       if (letterNumber || letterDate) {
+        const s = secOff.letterMeta;
+        const sMul = s.scale / 100;
         const numLineTxt = letterNumber ? ('شماره:  ' + ltrIsolate(letterNumber)) : '';
         const dateLineTxt = letterDate ? ('تاریخ:   ' + ltrIsolate(letterDate)) : '';
-        targetCtx.fillStyle = palette.subText;
-        targetCtx.font = `600 ${Math.round(21 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-        const metaMaxW = boxW * 0.27;
+        const szMeta = Math.round(21 * uiScale * sMul);
+        targetCtx.font = buildCanvasFont(s.bold ? 800 : 600, szMeta, s.font);
+        const metaMaxW = Math.min(boxW * 0.48, boxW * 0.27 * Math.max(1, sMul));
         const measuredMetaW = Math.min(
           metaMaxW,
           Math.max(
@@ -4889,22 +5081,23 @@
             dateLineTxt ? targetCtx.measureText(dateLineTxt).width : 0
           )
         );
-        const lmAnchorX = boxLeft + measuredMetaW + 4 + secOff.letterMeta.x;
-        const lmY1 = headerRow1Y + secOff.letterMeta.y;
-        const lmY2 = headerRow2Y + secOff.letterMeta.y;
+        const lmAnchorX = boxLeft + measuredMetaW + 4 + s.x;
+        const lmY1 = headerRow1Y + s.y;
+        const lmGap = (headerRow2Y - headerRow1Y) * Math.max(0.8, sMul);
+        const lmY2 = lmY1 + lmGap;
 
         targetCtx.textAlign = 'right';
         if (numLineTxt) {
-          targetCtx.fillText(numLineTxt, lmAnchorX, lmY1, metaMaxW);
+          renderCanvasText(targetCtx, numLineTxt, lmAnchorX, lmY1, metaMaxW, palette.subText, s.bold, szMeta);
         }
         if (dateLineTxt) {
-          targetCtx.fillText(dateLineTxt, lmAnchorX, numLineTxt ? lmY2 : lmY1, metaMaxW);
+          renderCanvasText(targetCtx, dateLineTxt, lmAnchorX, numLineTxt ? lmY2 : lmY1, metaMaxW, palette.subText, s.bold, szMeta);
         }
 
         if (outBoxes) {
           const bW = Math.max(140, measuredMetaW + 24);
-          const bH = (numLineTxt && dateLineTxt ? (lmY2 - lmY1) : 0) + 46 * uiScale;
-          outBoxes.letterMeta = { x: lmAnchorX - bW + 10, y: lmY1 - 22 * uiScale, w: bW, h: Math.max(44, bH) };
+          const bH = (numLineTxt && dateLineTxt ? lmGap : 0) + szMeta * 2.1;
+          outBoxes.letterMeta = { x: lmAnchorX - bW + 10, y: lmY1 - szMeta * 1.05, w: bW, h: Math.max(44, bH) };
         }
       }
 
@@ -4928,22 +5121,24 @@
 
       // ۴-الف) خط مقدمه / سلام
       if (greetingLine) {
-        const grRightX = rightMargin + secOff.greeting.x;
-        const grY = boxTop + 224 * hRatio + secOff.greeting.y;
+        const s = secOff.greeting;
+        const sMul = s.scale / 100;
+        const grRightX = rightMargin + s.x;
+        const grY = boxTop + 224 * hRatio + s.y;
+        const szGr = Math.round(29 * uiScale * sMul);
         targetCtx.textAlign = 'right';
         targetCtx.textBaseline = 'alphabetic';
-        targetCtx.fillStyle = palette.primary;
-        targetCtx.font = `700 ${Math.round(29 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        targetCtx.font = buildCanvasFont(s.bold ? 900 : 700, szGr, s.font);
         const measuredGrW = Math.min(bodyMaxWidth, targetCtx.measureText(greetingLine).width);
-        targetCtx.fillText(greetingLine, grRightX, grY, bodyMaxWidth);
+        renderCanvasText(targetCtx, greetingLine, grRightX, grY, bodyMaxWidth, palette.primary, s.bold, szGr);
 
         if (outBoxes) {
           const bW = Math.max(180, measuredGrW + 24);
           outBoxes.greeting = {
             x: grRightX - bW + 10,
-            y: grY - 34 * uiScale,
+            y: grY - szGr * 1.15,
             w: bW,
-            h: Math.max(44, 48 * uiScale)
+            h: Math.max(44, szGr * 1.65)
           };
         }
       }
@@ -4957,6 +5152,8 @@
 
       let baseAfterBodyY = boxTop + 580 * hRatio;
       if (bodyTemplate) {
+        const s = secOff.body;
+        const sMul = s.scale / 100;
         const bodySegments = [];
         const parts = bodyTemplate.split(/(\{\{نام\}\}|\{\{کد_ملی\}\}|\{\{منطقه\}\}|\{\{تاریخ\}\})/g);
         for (const part of parts) {
@@ -4974,30 +5171,34 @@
           }
         }
 
-        const bodyRightX = rightMargin + secOff.body.x;
-        const bodyStartY = boxTop + 290 * hRatio + secOff.body.y;
-        const bodyMaxBottomY = boxTop + 625 * hRatio + secOff.body.y;
-        const afterBodyY = drawRichRtlParagraph(targetCtx, bodySegments, bodyRightX, bodyStartY, bodyMaxWidth, bodyMaxBottomY, palette, 28 * uiScale);
-        baseAfterBodyY = afterBodyY - secOff.body.y;
+        const bodyRightX = rightMargin + s.x;
+        const bodyStartY = boxTop + 290 * hRatio + s.y;
+        const bodyAllowedH = (625 - 290) * hRatio * Math.max(1, sMul);
+        const bodyMaxBottomY = bodyStartY + bodyAllowedH;
+        const szBody = 28 * uiScale * sMul;
+        const afterBodyY = drawRichRtlParagraph(targetCtx, bodySegments, bodyRightX, bodyStartY, bodyMaxWidth, bodyMaxBottomY, palette, szBody, s.font, s.bold);
+        baseAfterBodyY = afterBodyY - s.y;
 
         if (outBoxes) {
           outBoxes.body = {
             x: bodyRightX - bodyMaxWidth - 6,
-            y: bodyStartY - 36 * uiScale,
+            y: bodyStartY - Math.max(32, szBody * 1.25),
             w: bodyMaxWidth + 12,
-            h: Math.max(70, (afterBodyY - bodyStartY) + 30 * uiScale)
+            h: Math.max(70, (afterBodyY - bodyStartY) + Math.max(28, szBody))
           };
         }
       }
 
       // ۵. کادر «توجه» پایین متن اصلی (در صورت خالی بودن متن، کل کادر رسم نمی‌شود)
       if (noticeText) {
+        const s = secOff.notice;
+        const sMul = s.scale / 100;
         const noticeMinY = boxTop + 600 * hRatio;
         const noticeMaxY = boxTop + 640 * hRatio;
         const noticeBaseY = Math.min(Math.max(baseAfterBodyY + Math.round(14 * hRatio), noticeMinY), noticeMaxY);
-        const noticeY = noticeBaseY + secOff.notice.y;
-        const noticeH = Math.max(40, Math.round(58 * Math.min(1, hRatio)));
-        const noticeX = boxLeft + innerInset + secOff.notice.x;
+        const noticeY = noticeBaseY + s.y;
+        const noticeH = Math.max(36, Math.round(58 * Math.min(1, hRatio) * Math.max(0.75, Math.min(1.5, sMul))));
+        const noticeX = boxLeft + innerInset + s.x;
         const noticeW = bodyMaxWidth;
 
         targetCtx.save();
@@ -5026,27 +5227,25 @@
         targetCtx.textAlign = 'right';
         targetCtx.textBaseline = 'middle';
         const labelTxt = 'توجه: ';
-        let nSize = Math.max(13, 20.5 * uiScale);
+        let nSize = Math.max(12, 20.5 * uiScale * sMul);
         const maxNoticeTextW = noticeW - 48;
-        while (nSize > 11.5) {
-          targetCtx.font = `700 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        while (nSize > 10.5) {
+          targetCtx.font = buildCanvasFont(s.bold ? 900 : 700, nSize, s.font);
           const lw = targetCtx.measureText(labelTxt).width;
-          targetCtx.font = `500 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          targetCtx.font = buildCanvasFont(s.bold ? 700 : 500, nSize, s.font);
           const bw = targetCtx.measureText(noticeText).width;
           if (lw + bw <= maxNoticeTextW) break;
           nSize -= 0.5;
         }
 
-        targetCtx.fillStyle = palette.noticeLabel;
-        targetCtx.font = `700 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        targetCtx.font = buildCanvasFont(s.bold ? 900 : 700, nSize, s.font);
         const labelW = targetCtx.measureText(labelTxt).width;
         const textStartX = noticeX + noticeW - 24;
         const textCenterY = noticeY + noticeH / 2 + 1;
-        targetCtx.fillText(labelTxt, textStartX, textCenterY);
+        renderCanvasText(targetCtx, labelTxt, textStartX, textCenterY, undefined, palette.noticeLabel, s.bold, nSize);
 
-        targetCtx.fillStyle = palette.noticeBody;
-        targetCtx.font = `500 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
-        targetCtx.fillText(noticeText, textStartX - labelW, textCenterY);
+        targetCtx.font = buildCanvasFont(s.bold ? 700 : 500, nSize, s.font);
+        renderCanvasText(targetCtx, noticeText, textStartX - labelW, textCenterY, undefined, palette.noticeBody, s.bold, nSize);
         targetCtx.restore();
 
         if (outBoxes) {
@@ -5061,9 +5260,12 @@
       const sigSource = isLightInk ? (processedSignatureLightCanvas || processedSignatureCanvas) : processedSignatureCanvas;
 
       const sigCenterY = boxTop + 775 * hRatio;
-      const signerNameY = boxTop + 854 * hRatio + secOff.signer.y;
-      const signerTitleY = boxTop + 892 * hRatio + secOff.signer.y;
-      const signerCenterX = boxCenterX + secOff.signer.x;
+      const sSigner = secOff.signer;
+      const sSignerMul = sSigner.scale / 100;
+      const signerNameY = boxTop + 854 * hRatio + sSigner.y;
+      const signerGap = (892 - 854) * hRatio * Math.max(0.85, sSignerMul);
+      const signerTitleY = signerNameY + signerGap;
+      const signerCenterX = boxCenterX + sSigner.x;
 
       if (sigSource) {
         const baseH = 108 * (scalePct / 100) * Math.min(1, hRatio, wRatio);
@@ -5082,28 +5284,28 @@
         targetCtx.direction = 'rtl';
         targetCtx.textAlign = 'center';
         targetCtx.textBaseline = 'middle';
+        const szSName = Math.round(27 * uiScale * sSignerMul);
+        const szSTitle = Math.round(22 * uiScale * sSignerMul);
         let maxSigTxtW = 0;
 
         if (signerName) {
-          targetCtx.fillStyle = palette.primary;
-          targetCtx.font = `800 ${Math.round(27 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-          maxSigTxtW = Math.max(maxSigTxtW, Math.min(boxW * 0.9, targetCtx.measureText(signerName).width));
-          targetCtx.fillText(signerName, signerCenterX, signerNameY, boxW * 0.9);
+          targetCtx.font = buildCanvasFont(sSigner.bold ? 900 : 800, szSName, sSigner.font);
+          maxSigTxtW = Math.max(maxSigTxtW, Math.min(boxW * 0.94, targetCtx.measureText(signerName).width));
+          renderCanvasText(targetCtx, signerName, signerCenterX, signerNameY, boxW * 0.94, palette.primary, sSigner.bold, szSName);
         }
 
         if (signerTitle) {
-          targetCtx.fillStyle = palette.subText;
-          targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-          maxSigTxtW = Math.max(maxSigTxtW, Math.min(boxW * 0.94, targetCtx.measureText(signerTitle).width));
-          targetCtx.fillText(signerTitle, signerCenterX, signerName ? signerTitleY : signerNameY, boxW * 0.94);
+          targetCtx.font = buildCanvasFont(sSigner.bold ? 800 : 600, szSTitle, sSigner.font);
+          maxSigTxtW = Math.max(maxSigTxtW, Math.min(boxW * 0.96, targetCtx.measureText(signerTitle).width));
+          renderCanvasText(targetCtx, signerTitle, signerCenterX, signerName ? signerTitleY : signerNameY, boxW * 0.96, palette.subText, sSigner.bold, szSTitle);
         }
 
         if (outBoxes) {
           const bW = Math.max(200, maxSigTxtW + 30);
-          const bH = (signerName && signerTitle ? (signerTitleY - signerNameY) : 0) + 48 * uiScale;
+          const bH = (signerName && signerTitle ? signerGap : 0) + (szSName + szSTitle) * 0.98;
           outBoxes.signer = {
             x: signerCenterX - bW / 2,
-            y: signerNameY - 22 * uiScale,
+            y: signerNameY - szSName * 0.85,
             w: bW,
             h: Math.max(46, bH)
           };
@@ -5756,7 +5958,8 @@
       document.getElementById('cfgSignerTitle').value = getTextSetting(siteSettings, 'signerTitle');
       document.getElementById('attendanceCodeSetting').value = siteSettings.attendanceCode || '';
 
-      // تب تنظیمات: امضا
+      // تب تنظیمات: امضا و فوتر پایین سایت
+      document.getElementById('cfgFooterNoteText').value = getTextSetting(siteSettings, 'footerNoteText');
       document.getElementById('sigScaleInput').value = siteSettings.sigScale || 100;
       document.getElementById('sigScaleVal').textContent = toPersianDigits(siteSettings.sigScale || 100) + '٪';
       document.getElementById('sigOffsetXInput').value = siteSettings.sigOffsetX || 0;
@@ -5795,6 +5998,7 @@
         signerName: document.getElementById('cfgSignerName').value.trim(),
         signerTitle: document.getElementById('cfgSignerTitle').value.trim(),
         attendanceCode: document.getElementById('attendanceCodeSetting').value.trim(),
+        footerNoteText: document.getElementById('cfgFooterNoteText').value.trim(),
         sigScale: Number(document.getElementById('sigScaleInput').value || 100),
         sigOffsetX: Number(document.getElementById('sigOffsetXInput').value || 0),
         sigOffsetY: Number(document.getElementById('sigOffsetYInput').value || 0)
@@ -5813,29 +6017,42 @@
       document.getElementById('contentTextScaleVal').textContent = toPersianDigits(document.getElementById('contentTextScaleInput').value) + '٪';
     }
 
-    function getSectionOffsetPair(key) {
+    function getSectionState(key) {
       if (key === 'signature') {
         return {
           x: Number(document.getElementById('sigOffsetXInput').value || 0),
-          y: Number(document.getElementById('sigOffsetYInput').value || 0)
+          y: Number(document.getElementById('sigOffsetYInput').value || 0),
+          scale: Number(document.getElementById('sigScaleInput').value || 100),
+          font: 'vazirmatn',
+          bold: false
         };
       }
-      if (!draftSectionOffsets[key]) draftSectionOffsets[key] = { x: 0, y: 0 };
+      if (!draftSectionOffsets[key]) {
+        draftSectionOffsets[key] = { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false };
+      }
       return draftSectionOffsets[key];
     }
 
-    function setSectionOffsetPair(key, xVal, yVal) {
-      const cx = Math.max(-500, Math.min(500, Math.round(Number(xVal) || 0)));
-      const cy = Math.max(-450, Math.min(450, Math.round(Number(yVal) || 0)));
+    function updateSectionState(key, patch) {
+      const cur = getSectionState(key);
+      const nx = patch.x !== undefined ? Math.max(-500, Math.min(500, Math.round(Number(patch.x) || 0))) : cur.x;
+      const ny = patch.y !== undefined ? Math.max(-450, Math.min(450, Math.round(Number(patch.y) || 0))) : cur.y;
+      const nScale = patch.scale !== undefined ? Math.max(50, Math.min(180, Math.round(Number(patch.scale) || 100))) : cur.scale;
+      const nFont = (patch.font !== undefined && CERT_FONTS[patch.font]) ? patch.font : cur.font;
+      const nBold = patch.bold !== undefined ? Boolean(patch.bold) : cur.bold;
+
       if (key === 'signature') {
-        const sx = Math.max(-120, Math.min(120, cx));
-        const sy = Math.max(-60, Math.min(60, cy));
+        const sx = Math.max(-120, Math.min(120, nx));
+        const sy = Math.max(-60, Math.min(60, ny));
+        const ss = Math.max(60, Math.min(160, nScale));
         document.getElementById('sigOffsetXInput').value = sx;
         document.getElementById('sigOffsetYInput').value = sy;
+        document.getElementById('sigScaleInput').value = ss;
         document.getElementById('sigOffsetXVal').textContent = toPersianDigits(sx);
         document.getElementById('sigOffsetYVal').textContent = toPersianDigits(sy);
+        document.getElementById('sigScaleVal').textContent = toPersianDigits(ss) + '٪';
       } else {
-        draftSectionOffsets[key] = { x: cx, y: cy };
+        draftSectionOffsets[key] = { x: nx, y: ny, scale: nScale, font: nFont, bold: nBold };
       }
       syncSectionNudgeSliders();
     }
@@ -5844,22 +6061,40 @@
       const sel = document.getElementById('activeSectionSelect');
       const xIn = document.getElementById('sectionOffsetXInput');
       const yIn = document.getElementById('sectionOffsetYInput');
-      if (!sel || !xIn || !yIn) return;
+      const sIn = document.getElementById('sectionScaleInput');
+      const fSel = document.getElementById('sectionFontSelect');
+      const bTog = document.getElementById('sectionBoldToggle');
+      const styleRow = document.getElementById('sectionTextStyleControls');
+      if (!sel || !xIn || !yIn || !sIn) return;
 
       sel.value = activeSectionKey;
-      if (activeSectionKey === 'signature') {
+      const isSig = activeSectionKey === 'signature';
+      if (isSig) {
         xIn.min = -120; xIn.max = 120;
         yIn.min = -60; yIn.max = 60;
+        sIn.min = 60; sIn.max = 160;
       } else {
         xIn.min = -500; xIn.max = 500;
         yIn.min = -450; yIn.max = 450;
+        sIn.min = 50; sIn.max = 180;
       }
 
-      const pair = getSectionOffsetPair(activeSectionKey);
-      xIn.value = pair.x;
-      yIn.value = pair.y;
-      document.getElementById('sectionOffsetXVal').textContent = toPersianDigits(pair.x);
-      document.getElementById('sectionOffsetYVal').textContent = toPersianDigits(pair.y);
+      if (styleRow) {
+        styleRow.style.display = isSig ? 'none' : 'grid';
+      }
+
+      const st = getSectionState(activeSectionKey);
+      xIn.value = st.x;
+      yIn.value = st.y;
+      sIn.value = st.scale;
+      document.getElementById('sectionOffsetXVal').textContent = toPersianDigits(st.x);
+      document.getElementById('sectionOffsetYVal').textContent = toPersianDigits(st.y);
+      document.getElementById('sectionScaleVal').textContent = toPersianDigits(st.scale) + '٪';
+
+      if (!isSig) {
+        if (fSel) fSel.value = st.font || 'vazirmatn';
+        if (bTog) bTog.checked = Boolean(st.bold);
+      }
     }
 
     function renderSectionBoxesOverlay() {
@@ -5889,6 +6124,7 @@
         htmlParts.push(
           `<div class="section-drag-box${isSel ? ' selected' : ''}" data-section-key="${meta.key}" style="left:${leftPct.toFixed(3)}%; top:${topPct.toFixed(3)}%; width:${widthPct.toFixed(3)}%; height:${heightPct.toFixed(3)}%;" title="برای جابجایی «${meta.label}» بکشید">` +
           `<span class="section-drag-tag">${meta.label}</span>` +
+          `<div class="section-resize-handle" data-section-resize="${meta.key}" title="کشیدن برای کوچک و بزرگ کردن این بخش"></div>` +
           `</div>`
         );
       }
@@ -6501,35 +6737,60 @@
     });
 
     document.getElementById('sectionOffsetXInput').addEventListener('input', () => {
-      const pair = getSectionOffsetPair(activeSectionKey);
-      setSectionOffsetPair(activeSectionKey, document.getElementById('sectionOffsetXInput').value, pair.y);
+      updateSectionState(activeSectionKey, { x: document.getElementById('sectionOffsetXInput').value });
       scheduleAdminLivePreview(20);
     });
 
     document.getElementById('sectionOffsetYInput').addEventListener('input', () => {
-      const pair = getSectionOffsetPair(activeSectionKey);
-      setSectionOffsetPair(activeSectionKey, pair.x, document.getElementById('sectionOffsetYInput').value);
+      updateSectionState(activeSectionKey, { y: document.getElementById('sectionOffsetYInput').value });
       scheduleAdminLivePreview(20);
     });
 
-    document.getElementById('resetSingleSectionPosBtn').addEventListener('click', () => {
-      setSectionOffsetPair(activeSectionKey, 0, 0);
+    document.getElementById('sectionScaleInput').addEventListener('input', () => {
+      updateSectionState(activeSectionKey, { scale: document.getElementById('sectionScaleInput').value });
+      scheduleAdminLivePreview(20);
+    });
+
+    document.getElementById('sectionFontSelect').addEventListener('change', () => {
+      updateSectionState(activeSectionKey, { font: document.getElementById('sectionFontSelect').value });
+      scheduleAdminLivePreview(15);
+    });
+
+    document.getElementById('applyFontAllSectionsBtn').addEventListener('click', () => {
+      const chosenFont = document.getElementById('sectionFontSelect').value || 'vazirmatn';
+      for (const k of Object.keys(draftSectionOffsets)) {
+        draftSectionOffsets[k].font = chosenFont;
+      }
+      syncSectionNudgeSliders();
       scheduleAdminLivePreview(10);
-      showToast('جایگاه این بخش به حالت پیش‌فرض بازگشت.');
+      showToast('فونت انتخابی روی تمام بخش‌های گواهی اعمال شد. برای ثبت نهایی دکمه ذخیره را بزنید.', 'success');
+    });
+
+    document.getElementById('sectionBoldToggle').addEventListener('change', () => {
+      updateSectionState(activeSectionKey, { bold: document.getElementById('sectionBoldToggle').checked });
+      scheduleAdminLivePreview(15);
+    });
+
+    document.getElementById('resetSingleSectionPosBtn').addEventListener('click', () => {
+      updateSectionState(activeSectionKey, { x: 0, y: 0, scale: 100, font: 'vazirmatn', bold: false });
+      scheduleAdminLivePreview(10);
+      showToast('جایگاه، اندازه و قلم این بخش به حالت پیش‌فرض بازگشت.');
     });
 
     document.getElementById('resetAllSectionPosBtn').addEventListener('click', () => {
       draftSectionOffsets = cloneSectionOffsets(DEFAULT_CONFIG.sectionOffsets);
+      document.getElementById('sigScaleInput').value = 100;
       document.getElementById('sigOffsetXInput').value = 0;
       document.getElementById('sigOffsetYInput').value = 0;
+      document.getElementById('sigScaleVal').textContent = '۱۰۰٪';
       document.getElementById('sigOffsetXVal').textContent = '۰';
       document.getElementById('sigOffsetYVal').textContent = '۰';
       syncSectionNudgeSliders();
       scheduleAdminLivePreview(10);
-      showToast('جایگاه تمام بخش‌های متن و امضا به پیش‌فرض بازگشت.');
+      showToast('جایگاه، اندازه و قلم تمام بخش‌ها به پیش‌فرض بازگشت.');
     });
 
-    // کشیدن مستقیم هر بخش متن روی پیش‌نمایش (موس و لمس موبایل)
+    // کشیدن مستقیم و تغییر اندازه هر بخش روی پیش‌نمایش (موس و لمس موبایل)
     (function initInteractiveSectionDrag() {
       const stageEl = document.getElementById('adminPreviewStage');
       const secOverlay = document.getElementById('previewSectionsOverlay');
@@ -6540,6 +6801,7 @@
       let secDrag = null;
 
       secOverlay.addEventListener('pointerdown', (e) => {
+        const resizeHandle = e.target.closest('.section-resize-handle');
         const box = e.target.closest('.section-drag-box');
         if (!box) return;
         const key = box.dataset.sectionKey;
@@ -6552,23 +6814,26 @@
         const rect = stageEl.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
 
-        const startPair = getSectionOffsetPair(key);
+        const st = getSectionState(key);
         secDrag = {
+          mode: resizeHandle ? 'resize' : 'move',
           key,
           startX: e.clientX,
           startY: e.clientY,
           stageW: rect.width,
           stageH: rect.height,
-          origX: startPair.x,
-          origY: startPair.y
+          origX: st.x,
+          origY: st.y,
+          origScale: st.scale
         };
 
         secOverlay.querySelectorAll('.section-drag-box').forEach(el => {
           el.classList.toggle('selected', el.dataset.sectionKey === key);
         });
         box.classList.add('dragging');
-        if (box.setPointerCapture) {
-          try { box.setPointerCapture(e.pointerId); } catch (err) {}
+        const captureTarget = resizeHandle || box;
+        if (captureTarget.setPointerCapture) {
+          try { captureTarget.setPointerCapture(e.pointerId); } catch (err) {}
         }
       });
 
@@ -6579,7 +6844,13 @@
         const dx = (e.clientX - secDrag.startX) * (W / secDrag.stageW);
         const dy = (e.clientY - secDrag.startY) * (H / secDrag.stageH);
 
-        setSectionOffsetPair(secDrag.key, secDrag.origX + dx, secDrag.origY + dy);
+        if (secDrag.mode === 'resize') {
+          // کشیدن گوشه پایین-چپ به سمت پایین/چپ بخش را بزرگ و به سمت بالا/راست کوچک می‌کند
+          const delta = (-dx * 0.45 + dy * 0.85) * 0.35;
+          updateSectionState(secDrag.key, { scale: secDrag.origScale + delta });
+        } else {
+          updateSectionState(secDrag.key, { x: secDrag.origX + dx, y: secDrag.origY + dy });
+        }
         scheduleAdminLivePreview(18);
       }, { passive: false });
 
@@ -6800,7 +7071,7 @@
 
     document.getElementById('saveSigPositionBtn').addEventListener('click', async () => {
       const nextSettings = getDraftSettingsFromAdminUI();
-      const ok = await saveSettingsToServer(nextSettings, 'تنظیمات جایگاه و اندازه امضا در سرور ذخیره شد.');
+      const ok = await saveSettingsToServer(nextSettings, 'تنظیمات امضا و متن فوتر پایین سایت در سرور ذخیره شد.');
       if (ok) scheduleAdminLivePreview();
     });
 
