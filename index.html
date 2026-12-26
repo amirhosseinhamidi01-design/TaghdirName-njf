@@ -1727,6 +1727,137 @@
       .preview-safe-label { font-size: 10px; padding: 2px 7px; }
     }
 
+    /* حالت جابجایی تک‌تک بخش‌های متن روی پیش‌نمایش گواهی */
+    .preview-mode-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #E2E8F0;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .preview-mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preview-mode-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(27, 54, 93, 0.14);
+    }
+
+    .preview-sections-overlay {
+      position: absolute;
+      inset: 0;
+      direction: ltr;
+      pointer-events: none;
+      z-index: 6;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .preview-sections-overlay.hidden {
+      display: none;
+    }
+
+    .section-drag-box {
+      position: absolute;
+      border: 2px dashed #0284C7;
+      background: rgba(2, 132, 199, 0.08);
+      border-radius: 6px;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .section-drag-box:hover {
+      border-color: #1D4ED8;
+      background: rgba(29, 78, 216, 0.12);
+    }
+
+    .section-drag-box.selected {
+      border: 2.5px solid #D97706;
+      background: rgba(245, 158, 11, 0.14);
+      z-index: 8;
+    }
+
+    .section-drag-box.dragging {
+      cursor: grabbing;
+      border-color: #B45309;
+      background: rgba(245, 158, 11, 0.22);
+      z-index: 9;
+    }
+
+    .section-drag-tag {
+      position: absolute;
+      top: -11px;
+      right: 4px;
+      direction: rtl;
+      background: #0369A1;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-drag-box.selected .section-drag-tag {
+      background: #D97706;
+    }
+
+    .section-nudge-panel {
+      display: none;
+      background: #FFFBEB;
+      border: 1.5px solid #FDE68A;
+      border-radius: 13px;
+      padding: 12px 13px;
+      margin-top: 10px;
+    }
+
+    .section-nudge-panel.open {
+      display: block;
+    }
+
+    .section-nudge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-nudge-top select {
+      flex: 1 1 200px;
+      padding: 8px 10px !important;
+      font-size: 13.5px !important;
+      background: #FFFFFF;
+    }
+
+    @media (max-width: 540px) {
+      .section-drag-tag {
+        font-size: 9px;
+        padding: 1px 5px;
+      }
+      .preview-mode-btn {
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+    }
+
     /* بهینه‌سازی دقیق برای نمایش عمودی گوشی موبایل */
     @media (max-width: 540px) {
       body {
@@ -2339,14 +2470,15 @@
                 <button type="button" class="btn btn-navy" id="saveThemeSettingsBtn">ذخیره طرح، کادر و ظاهر گواهی</button>
               </div>
 
-              <!-- پیش‌نمایش زنده گواهی دقیقاً زیر انتخاب طرح و پس‌زمینه + کادر قابل کشیدن -->
-              <div class="field">
+              <!-- پیش‌نمایش زنده گواهی دقیقاً زیر انتخاب طرح و پس‌زمینه + کادر کلی و جابجایی تک‌تک بخش‌ها -->
+              <div class="field" id="adminPreviewFieldWrap">
                 <div class="preview-toolbar-row">
-                  <label style="margin: 0;">پیش‌نمایش زنده گواهی (دستگیره‌های کادر را بکشید):</label>
-                  <label class="preview-guide-check">
-                    <input type="checkbox" id="togglePreviewGuideBox" checked />
-                    <span>نمایش کادر قابل کشیدن</span>
-                  </label>
+                  <label style="margin: 0;">پیش‌نمایش زنده گواهی:</label>
+                  <div class="preview-mode-group" id="previewModeGroup">
+                    <button type="button" class="preview-mode-btn active" data-preview-mode="frame">کادر کلی متن‌ها</button>
+                    <button type="button" class="preview-mode-btn" data-preview-mode="sections">جابجایی تک‌تک بخش‌ها</button>
+                    <button type="button" class="preview-mode-btn" data-preview-mode="none">نمای نهایی</button>
+                  </div>
                 </div>
                 <div class="preview-wrap" style="margin-bottom: 0;">
                   <div class="preview-stage" id="adminPreviewStage">
@@ -2364,9 +2496,46 @@
                         <div class="drag-handle corner corner-se" data-drag-mode="se" title="کشیدن گوشه پایین-راست"></div>
                       </div>
                     </div>
+                    <div class="preview-sections-overlay hidden" id="previewSectionsOverlay"></div>
                   </div>
                 </div>
-                <p class="helper-note">خط نقطه‌چین آبی فقط در همین پیش‌نمایش مدیریت دیده می‌شود و روی گواهی نهایی کاربران چاپ نخواهد شد. پس از تنظیم دلخواه، دکمه <strong>ذخیره طرح، کادر و ظاهر گواهی</strong> را بزنید.</p>
+
+                <!-- کنترل دقیق جابجایی بخش انتخاب‌شده -->
+                <div class="section-nudge-panel" id="sectionNudgePanel">
+                  <div class="section-nudge-top">
+                    <select id="activeSectionSelect" aria-label="انتخاب بخش برای جابجایی">
+                      <option value="headerRight">عنوان بالای راست</option>
+                      <option value="headerCenter">عنوان اصلی وسط گواهی</option>
+                      <option value="letterMeta">شماره و تاریخ نامه</option>
+                      <option value="greeting">خط مقدمه / سلام</option>
+                      <option value="body">متن اصلی گواهی</option>
+                      <option value="notice">کادر «توجه» پایین گواهی</option>
+                      <option value="signature">تصویر امضا</option>
+                      <option value="signer">نام و سمت امضاکننده</option>
+                    </select>
+                    <button type="button" class="btn btn-xs btn-outline" id="resetSingleSectionPosBtn">ریست این بخش</button>
+                    <button type="button" class="btn btn-xs btn-ghost" id="resetAllSectionPosBtn">بازگردانی همه بخش‌ها</button>
+                  </div>
+
+                  <div class="form-grid two-col">
+                    <div class="range-field" style="margin-bottom: 0;">
+                      <div class="range-header">
+                        <span>جابجایی افقی بخش (چپ / راست)</span>
+                        <span id="sectionOffsetXVal">۰</span>
+                      </div>
+                      <input type="range" id="sectionOffsetXInput" min="-500" max="500" value="0" />
+                    </div>
+                    <div class="range-field" style="margin-bottom: 0;">
+                      <div class="range-header">
+                        <span>جابجایی عمودی بخش (بالا / پایین)</span>
+                        <span id="sectionOffsetYVal">۰</span>
+                      </div>
+                      <input type="range" id="sectionOffsetYInput" min="-450" max="450" value="0" />
+                    </div>
+                  </div>
+                </div>
+
+                <p class="helper-note">در حالت <strong>«جابجایی تک‌تک بخش‌ها»</strong> می‌توانید هر نوشته (عنوان، شماره و تاریخ، سلام، متن اصلی، کادر توجه، امضا و امضاکننده) را جداگانه روی پیش‌نمایش بگیرید و بکشید. کادرهای راهنما فقط در پیش‌نمایش مدیریت دیده می‌شوند و در گواهی کاربران چاپ نمی‌شوند.</p>
               </div>
             </div>
 
@@ -2375,8 +2544,9 @@
               <div class="setting-card-header">
                 <div>
                   <div class="setting-card-title">ویرایش متن و عناوین داخل گواهی</div>
-                  <div class="setting-card-desc">تمام عناوین و متن اصلی داخل گواهی را ویرایش کرده و نتیجه را بلافاصله در پیش‌نمایش بالا ببینید.</div>
+                  <div class="setting-card-desc">تمام عناوین و متن اصلی داخل گواهی را ویرایش کنید. اگر هر کادر را <strong>کاملاً خالی</strong> بگذارید، آن بخش در گواهی نمایش داده نمی‌شود.</div>
                 </div>
+                <button type="button" class="btn btn-xs btn-outline" id="jumpToSectionDragBtn" style="flex-shrink:0;">جابجایی محل بخش‌ها روی پیش‌نمایش</button>
               </div>
 
               <div class="form-grid two-col">
@@ -2748,6 +2918,15 @@
       contentPadRight: 125,
       contentPadLeft: 125,
       contentTextScale: 100,
+      sectionOffsets: {
+        headerRight: { x: 0, y: 0 },
+        headerCenter: { x: 0, y: 0 },
+        letterMeta: { x: 0, y: 0 },
+        greeting: { x: 0, y: 0 },
+        body: { x: 0, y: 0 },
+        notice: { x: 0, y: 0 },
+        signer: { x: 0, y: 0 }
+      },
       customBgData: null,
       customSigData: null,
       footerLogoData: null,
@@ -3322,6 +3501,45 @@
     const regionCodeFieldWrap = document.getElementById('regionCodeFieldWrap');
     const codeFieldWrap = document.getElementById('codeFieldWrap');
     let draftRegionQuotas = [];
+    const SECTION_META = [
+      { key: 'headerRight', label: 'عنوان بالای راست' },
+      { key: 'headerCenter', label: 'عنوان اصلی وسط' },
+      { key: 'letterMeta', label: 'شماره و تاریخ' },
+      { key: 'greeting', label: 'خط مقدمه' },
+      { key: 'body', label: 'متن اصلی گواهی' },
+      { key: 'notice', label: 'کادر توجه' },
+      { key: 'signature', label: 'تصویر امضا' },
+      { key: 'signer', label: 'امضاکننده' }
+    ];
+    let previewGuideMode = 'frame'; // 'frame' | 'sections' | 'none'
+    let activeSectionKey = 'body';
+    let draftSectionOffsets = {
+      headerRight: { x: 0, y: 0 },
+      headerCenter: { x: 0, y: 0 },
+      letterMeta: { x: 0, y: 0 },
+      greeting: { x: 0, y: 0 },
+      body: { x: 0, y: 0 },
+      notice: { x: 0, y: 0 },
+      signer: { x: 0, y: 0 }
+    };
+    let lastAdminSectionBoxes = {};
+
+    function getTextSetting(obj, key) {
+      if (obj && typeof obj[key] === 'string') return obj[key];
+      return typeof DEFAULT_CONFIG[key] === 'string' ? DEFAULT_CONFIG[key] : '';
+    }
+
+    function cloneSectionOffsets(src) {
+      const out = {};
+      for (const k of ['headerRight', 'headerCenter', 'letterMeta', 'greeting', 'body', 'notice', 'signer']) {
+        const item = src && src[k] && typeof src[k] === 'object' ? src[k] : {};
+        out[k] = {
+          x: Number.isFinite(Number(item.x)) ? Math.round(Number(item.x)) : 0,
+          y: Number.isFinite(Number(item.y)) ? Math.round(Number(item.y)) : 0
+        };
+      }
+      return out;
+    }
 
     /* =====================================================================
        توابع کمکی
@@ -3642,13 +3860,21 @@
        همگام‌سازی سربرگ عمومی و کنترل دسترسی زنده کاربران
        ===================================================================== */
     function syncPublicHeader() {
-      const l1 = siteSettings.headerRightLine1 || DEFAULT_CONFIG.headerRightLine1;
-      const l2 = siteSettings.headerRightLine2 || DEFAULT_CONFIG.headerRightLine2;
-      document.getElementById('siteHeaderBadge').textContent = `${l1} ${l2}`.trim();
+      const l1 = getTextSetting(siteSettings, 'headerRightLine1').trim();
+      const l2 = getTextSetting(siteSettings, 'headerRightLine2').trim();
+      const badgeEl = document.getElementById('siteHeaderBadge');
+      const badgeTxt = `${l1} ${l2}`.trim();
+      badgeEl.textContent = badgeTxt;
+      badgeEl.style.display = badgeTxt ? 'inline-block' : 'none';
+
+      const centerTitle = getTextSetting(siteSettings, 'headerCenterTitle').trim();
       document.getElementById('siteHeaderTitle').textContent =
-        siteSettings.headerCenterTitle ? `دریافت ${siteSettings.headerCenterTitle}` : 'دریافت گواهی حضور در وبینار';
-      document.getElementById('siteHeaderSubtitle').textContent =
-        siteSettings.pageSubtitle || DEFAULT_CONFIG.pageSubtitle;
+        centerTitle ? `دریافت ${centerTitle}` : 'دریافت گواهی';
+
+      const subEl = document.getElementById('siteHeaderSubtitle');
+      const subTxt = getTextSetting(siteSettings, 'pageSubtitle').trim();
+      subEl.textContent = subTxt;
+      subEl.style.display = subTxt ? 'block' : 'none';
     }
 
     function getPortalAccessState() {
@@ -4278,7 +4504,7 @@
       return y;
     }
 
-    async function drawCertificateOnCanvas(targetCanvas, targetCtx, name, nationalId, region, overrideCfg = null) {
+    async function drawCertificateOnCanvas(targetCanvas, targetCtx, name, nationalId, region, overrideCfg = null, outBoxes = null) {
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (e) {}
       }
@@ -4290,16 +4516,17 @@
       const W = targetCanvas.width;
       const H = targetCanvas.height;
 
-      const headerRightLine1 = cfg.headerRightLine1 || DEFAULT_CONFIG.headerRightLine1;
-      const headerRightLine2 = cfg.headerRightLine2 || DEFAULT_CONFIG.headerRightLine2;
-      const headerCenterTitle = cfg.headerCenterTitle || DEFAULT_CONFIG.headerCenterTitle;
-      const greetingLine = cfg.greetingLine || DEFAULT_CONFIG.greetingLine;
-      const bodyTemplate = cfg.bodyTemplate || DEFAULT_CONFIG.bodyTemplate;
-      const noticeText = cfg.noticeText || DEFAULT_CONFIG.noticeText;
-      const letterNumber = cfg.letterNumber || DEFAULT_CONFIG.letterNumber;
-      const letterDate = cfg.letterDate || DEFAULT_CONFIG.letterDate;
-      const signerName = cfg.signerName || DEFAULT_CONFIG.signerName;
-      const signerTitle = cfg.signerTitle || DEFAULT_CONFIG.signerTitle;
+      const headerRightLine1 = getTextSetting(cfg, 'headerRightLine1').trim();
+      const headerRightLine2 = getTextSetting(cfg, 'headerRightLine2').trim();
+      const headerCenterTitle = getTextSetting(cfg, 'headerCenterTitle').trim();
+      const greetingLine = getTextSetting(cfg, 'greetingLine').trim();
+      const bodyTemplate = getTextSetting(cfg, 'bodyTemplate').trim();
+      const noticeText = getTextSetting(cfg, 'noticeText').trim();
+      const letterNumber = getTextSetting(cfg, 'letterNumber').trim();
+      const letterDate = getTextSetting(cfg, 'letterDate').trim();
+      const signerName = getTextSetting(cfg, 'signerName').trim();
+      const signerTitle = getTextSetting(cfg, 'signerTitle').trim();
+      const secOff = cloneSectionOffsets(cfg.sectionOffsets);
 
       const hasCustomBg = Boolean(customBgImageObj);
       const themeId = cfg.certTheme || 'classic-navy';
@@ -4395,7 +4622,7 @@
       const textScaleMul = Math.max(0.65, Math.min(1.25, (Number(cfg.contentTextScale) || 100) / 100));
       const uiScale = Math.min(1, wRatio, hRatio) * textScaleMul;
 
-      // ۳. سربرگ سه‌بخشی (کاملاً درون کادر انتخابی)
+      // ۳. سربرگ سه‌بخشی (کاملاً درون کادر انتخابی + جابجایی مستقل هر بخش)
       targetCtx.direction = 'rtl';
       targetCtx.textBaseline = 'middle';
 
@@ -4405,150 +4632,253 @@
       const ornamentY = boxTop + 114 * hRatio;
       const dividerY = boxTop + 158 * hRatio;
 
+      // ۳-الف) عنوان بالای راست
       const sideMaxW = boxW * 0.27;
-      targetCtx.textAlign = 'right';
-      targetCtx.fillStyle = palette.primary;
-      targetCtx.font = `700 ${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(headerRightLine1, boxRight - 3, headerRow1Y, sideMaxW);
-      targetCtx.fillStyle = palette.subText;
-      targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(headerRightLine2, boxRight - 3, headerRow2Y, sideMaxW);
+      if (headerRightLine1 || headerRightLine2) {
+        const hrX = boxRight - 3 + secOff.headerRight.x;
+        const hrY1 = headerRow1Y + secOff.headerRight.y;
+        const hrY2 = headerRow2Y + secOff.headerRight.y;
+        let maxW = 0;
 
-      targetCtx.textAlign = 'center';
-      targetCtx.fillStyle = palette.primary;
-      targetCtx.font = `800 ${Math.round(46 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(headerCenterTitle, boxCenterX, headerTitleY, boxW * 0.46);
+        targetCtx.textAlign = 'right';
+        if (headerRightLine1) {
+          targetCtx.fillStyle = palette.primary;
+          targetCtx.font = `700 ${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          maxW = Math.max(maxW, Math.min(sideMaxW, targetCtx.measureText(headerRightLine1).width));
+          targetCtx.fillText(headerRightLine1, hrX, hrY1, sideMaxW);
+        }
+        if (headerRightLine2) {
+          targetCtx.fillStyle = palette.subText;
+          targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          maxW = Math.max(maxW, Math.min(sideMaxW, targetCtx.measureText(headerRightLine2).width));
+          targetCtx.fillText(headerRightLine2, hrX, headerRightLine1 ? hrY2 : hrY1, sideMaxW);
+        }
 
-      const ornHalfW = Math.min(210 * uiScale, boxW * 0.16);
-      const ornGap = Math.max(16, 24 * uiScale);
-      targetCtx.strokeStyle = palette.accent;
-      targetCtx.lineWidth = Math.max(1.5, 2.5 * uiScale);
-      targetCtx.beginPath();
-      targetCtx.moveTo(boxCenterX - ornHalfW, ornamentY);
-      targetCtx.lineTo(boxCenterX - ornGap, ornamentY);
-      targetCtx.moveTo(boxCenterX + ornGap, ornamentY);
-      targetCtx.lineTo(boxCenterX + ornHalfW, ornamentY);
-      targetCtx.stroke();
+        if (outBoxes) {
+          const bW = Math.max(140, maxW + 24);
+          const bTop = hrY1 - 22 * uiScale;
+          const bH = (headerRightLine1 && headerRightLine2 ? (hrY2 - hrY1) : 0) + 46 * uiScale;
+          outBoxes.headerRight = { x: hrX - bW + 10, y: bTop, w: bW, h: Math.max(44, bH) };
+        }
+      }
 
-      targetCtx.fillStyle = palette.accent;
-      targetCtx.font = `${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText('✦', boxCenterX, ornamentY + 1);
+      // ۳-ب) عنوان اصلی وسط گواهی + تزیین
+      if (headerCenterTitle) {
+        const hcX = boxCenterX + secOff.headerCenter.x;
+        const hcY = headerTitleY + secOff.headerCenter.y;
+        const hcOrnY = ornamentY + secOff.headerCenter.y;
+        const titleMaxW = boxW * 0.46;
 
-      const numLineTxt = 'شماره:  ' + ltrIsolate(letterNumber);
-      const dateLineTxt = 'تاریخ:   ' + ltrIsolate(letterDate);
-      targetCtx.fillStyle = palette.subText;
-      targetCtx.font = `600 ${Math.round(21 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      const metaMaxW = boxW * 0.27;
-      const measuredMetaW = Math.min(metaMaxW, Math.max(targetCtx.measureText(numLineTxt).width, targetCtx.measureText(dateLineTxt).width));
-      const leftMetaAnchorX = boxLeft + measuredMetaW + 4;
-      targetCtx.textAlign = 'right';
-      targetCtx.fillText(numLineTxt, leftMetaAnchorX, headerRow1Y, metaMaxW);
-      targetCtx.fillText(dateLineTxt, leftMetaAnchorX, headerRow2Y, metaMaxW);
+        targetCtx.textAlign = 'center';
+        targetCtx.fillStyle = palette.primary;
+        targetCtx.font = `800 ${Math.round(46 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        const measuredTitleW = Math.min(titleMaxW, targetCtx.measureText(headerCenterTitle).width);
+        targetCtx.fillText(headerCenterTitle, hcX, hcY, titleMaxW);
 
-      targetCtx.save();
-      targetCtx.strokeStyle = palette.accent;
-      targetCtx.globalAlpha = 0.45;
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(boxLeft, dividerY);
-      targetCtx.lineTo(boxRight, dividerY);
-      targetCtx.stroke();
-      targetCtx.restore();
+        const ornHalfW = Math.min(210 * uiScale, boxW * 0.16);
+        const ornGap = Math.max(16, 24 * uiScale);
+        targetCtx.strokeStyle = palette.accent;
+        targetCtx.lineWidth = Math.max(1.5, 2.5 * uiScale);
+        targetCtx.beginPath();
+        targetCtx.moveTo(hcX - ornHalfW, hcOrnY);
+        targetCtx.lineTo(hcX - ornGap, hcOrnY);
+        targetCtx.moveTo(hcX + ornGap, hcOrnY);
+        targetCtx.lineTo(hcX + ornHalfW, hcOrnY);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = palette.accent;
+        targetCtx.font = `${Math.round(24 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        targetCtx.fillText('✦', hcX, hcOrnY + 1);
+
+        if (outBoxes) {
+          const bW = Math.max(measuredTitleW + 30, ornHalfW * 2 + 24);
+          outBoxes.headerCenter = {
+            x: hcX - bW / 2,
+            y: hcY - 34 * uiScale,
+            w: bW,
+            h: Math.max(70, (hcOrnY - hcY) + 56 * uiScale)
+          };
+        }
+      }
+
+      // ۳-ج) شماره و تاریخ نامه (بالا چپ)
+      if (letterNumber || letterDate) {
+        const numLineTxt = letterNumber ? ('شماره:  ' + ltrIsolate(letterNumber)) : '';
+        const dateLineTxt = letterDate ? ('تاریخ:   ' + ltrIsolate(letterDate)) : '';
+        targetCtx.fillStyle = palette.subText;
+        targetCtx.font = `600 ${Math.round(21 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        const metaMaxW = boxW * 0.27;
+        const measuredMetaW = Math.min(
+          metaMaxW,
+          Math.max(
+            numLineTxt ? targetCtx.measureText(numLineTxt).width : 0,
+            dateLineTxt ? targetCtx.measureText(dateLineTxt).width : 0
+          )
+        );
+        const lmAnchorX = boxLeft + measuredMetaW + 4 + secOff.letterMeta.x;
+        const lmY1 = headerRow1Y + secOff.letterMeta.y;
+        const lmY2 = headerRow2Y + secOff.letterMeta.y;
+
+        targetCtx.textAlign = 'right';
+        if (numLineTxt) {
+          targetCtx.fillText(numLineTxt, lmAnchorX, lmY1, metaMaxW);
+        }
+        if (dateLineTxt) {
+          targetCtx.fillText(dateLineTxt, lmAnchorX, numLineTxt ? lmY2 : lmY1, metaMaxW);
+        }
+
+        if (outBoxes) {
+          const bW = Math.max(140, measuredMetaW + 24);
+          const bH = (numLineTxt && dateLineTxt ? (lmY2 - lmY1) : 0) + 46 * uiScale;
+          outBoxes.letterMeta = { x: lmAnchorX - bW + 10, y: lmY1 - 22 * uiScale, w: bW, h: Math.max(44, bH) };
+        }
+      }
+
+      // خط افقی جداکننده سربرگ (فقط در صورت وجود حداقل یکی از متن‌های سربرگ)
+      if (headerRightLine1 || headerRightLine2 || headerCenterTitle || letterNumber || letterDate) {
+        targetCtx.save();
+        targetCtx.strokeStyle = palette.accent;
+        targetCtx.globalAlpha = 0.45;
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(boxLeft, dividerY);
+        targetCtx.lineTo(boxRight, dividerY);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
 
       // ۴. خط مقدمه و متن اصلی گواهی
       const innerInset = Math.round(15 * Math.min(1, wRatio));
       const rightMargin = boxRight - innerInset;
       const bodyMaxWidth = Math.max(240, boxW - innerInset * 2);
 
-      targetCtx.textAlign = 'right';
-      targetCtx.textBaseline = 'alphabetic';
-      targetCtx.fillStyle = palette.primary;
-      targetCtx.font = `700 ${Math.round(29 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(greetingLine, rightMargin, boxTop + 224 * hRatio, bodyMaxWidth);
+      // ۴-الف) خط مقدمه / سلام
+      if (greetingLine) {
+        const grRightX = rightMargin + secOff.greeting.x;
+        const grY = boxTop + 224 * hRatio + secOff.greeting.y;
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'alphabetic';
+        targetCtx.fillStyle = palette.primary;
+        targetCtx.font = `700 ${Math.round(29 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+        const measuredGrW = Math.min(bodyMaxWidth, targetCtx.measureText(greetingLine).width);
+        targetCtx.fillText(greetingLine, grRightX, grY, bodyMaxWidth);
 
+        if (outBoxes) {
+          const bW = Math.max(180, measuredGrW + 24);
+          outBoxes.greeting = {
+            x: grRightX - bW + 10,
+            y: grY - 34 * uiScale,
+            w: bW,
+            h: Math.max(44, 48 * uiScale)
+          };
+        }
+      }
+
+      // ۴-ب) متن اصلی گواهی
       const safeNameVal = (name && name !== '-') ? name : '';
       const safeNidVal = (nationalId && nationalId !== '-') ? nationalId : '';
       const safeRegionVal = (region && region !== '-') ? region : '';
       const persianId = safeNidVal ? ltrIsolate(toPersianDigits(safeNidVal)) : '';
-      const persianDate = ltrIsolate(letterDate);
+      const persianDate = letterDate ? ltrIsolate(letterDate) : '';
 
-      const bodySegments = [];
-      const parts = bodyTemplate.split(/(\{\{نام\}\}|\{\{کد_ملی\}\}|\{\{منطقه\}\}|\{\{تاریخ\}\})/g);
-      for (const part of parts) {
-        if (!part) continue;
-        if (part === '{{نام}}') {
-          bodySegments.push({ text: safeNameVal, highlight: Boolean(safeNameVal) });
-        } else if (part === '{{کد_ملی}}') {
-          bodySegments.push({ text: persianId, highlight: Boolean(persianId) });
-        } else if (part === '{{منطقه}}') {
-          bodySegments.push({ text: safeRegionVal, highlight: Boolean(safeRegionVal) });
-        } else if (part === '{{تاریخ}}') {
-          bodySegments.push({ text: persianDate, highlight: false });
-        } else {
-          bodySegments.push({ text: part, highlight: false });
+      let baseAfterBodyY = boxTop + 580 * hRatio;
+      if (bodyTemplate) {
+        const bodySegments = [];
+        const parts = bodyTemplate.split(/(\{\{نام\}\}|\{\{کد_ملی\}\}|\{\{منطقه\}\}|\{\{تاریخ\}\})/g);
+        for (const part of parts) {
+          if (!part) continue;
+          if (part === '{{نام}}') {
+            bodySegments.push({ text: safeNameVal, highlight: Boolean(safeNameVal) });
+          } else if (part === '{{کد_ملی}}') {
+            bodySegments.push({ text: persianId, highlight: Boolean(persianId) });
+          } else if (part === '{{منطقه}}') {
+            bodySegments.push({ text: safeRegionVal, highlight: Boolean(safeRegionVal) });
+          } else if (part === '{{تاریخ}}') {
+            bodySegments.push({ text: persianDate, highlight: false });
+          } else {
+            bodySegments.push({ text: part, highlight: false });
+          }
+        }
+
+        const bodyRightX = rightMargin + secOff.body.x;
+        const bodyStartY = boxTop + 290 * hRatio + secOff.body.y;
+        const bodyMaxBottomY = boxTop + 625 * hRatio + secOff.body.y;
+        const afterBodyY = drawRichRtlParagraph(targetCtx, bodySegments, bodyRightX, bodyStartY, bodyMaxWidth, bodyMaxBottomY, palette, 28 * uiScale);
+        baseAfterBodyY = afterBodyY - secOff.body.y;
+
+        if (outBoxes) {
+          outBoxes.body = {
+            x: bodyRightX - bodyMaxWidth - 6,
+            y: bodyStartY - 36 * uiScale,
+            w: bodyMaxWidth + 12,
+            h: Math.max(70, (afterBodyY - bodyStartY) + 30 * uiScale)
+          };
         }
       }
 
-      const bodyStartY = boxTop + 290 * hRatio;
-      const bodyMaxBottomY = boxTop + 625 * hRatio;
-      const afterBodyY = drawRichRtlParagraph(targetCtx, bodySegments, rightMargin, bodyStartY, bodyMaxWidth, bodyMaxBottomY, palette, 28 * uiScale);
+      // ۵. کادر «توجه» پایین متن اصلی (در صورت خالی بودن متن، کل کادر رسم نمی‌شود)
+      if (noticeText) {
+        const noticeMinY = boxTop + 600 * hRatio;
+        const noticeMaxY = boxTop + 640 * hRatio;
+        const noticeBaseY = Math.min(Math.max(baseAfterBodyY + Math.round(14 * hRatio), noticeMinY), noticeMaxY);
+        const noticeY = noticeBaseY + secOff.notice.y;
+        const noticeH = Math.max(40, Math.round(58 * Math.min(1, hRatio)));
+        const noticeX = boxLeft + innerInset + secOff.notice.x;
+        const noticeW = bodyMaxWidth;
 
-      // ۵. کادر «توجه» پایین متن اصلی
-      const noticeMinY = boxTop + 600 * hRatio;
-      const noticeMaxY = boxTop + 640 * hRatio;
-      const noticeY = Math.min(Math.max(afterBodyY + Math.round(14 * hRatio), noticeMinY), noticeMaxY);
-      const noticeH = Math.max(40, Math.round(58 * Math.min(1, hRatio)));
-      const noticeX = boxLeft + innerInset;
-      const noticeW = bodyMaxWidth;
+        targetCtx.save();
+        targetCtx.fillStyle = palette.noticeBg;
+        targetCtx.strokeStyle = palette.noticeBorder;
+        targetCtx.lineWidth = 1.5;
+        const r = 10;
+        targetCtx.beginPath();
+        targetCtx.moveTo(noticeX + r, noticeY);
+        targetCtx.lineTo(noticeX + noticeW - r, noticeY);
+        targetCtx.quadraticCurveTo(noticeX + noticeW, noticeY, noticeX + noticeW, noticeY + r);
+        targetCtx.lineTo(noticeX + noticeW, noticeY + noticeH - r);
+        targetCtx.quadraticCurveTo(noticeX + noticeW, noticeY + noticeH, noticeX + noticeW - r, noticeY + noticeH);
+        targetCtx.lineTo(noticeX + r, noticeY + noticeH);
+        targetCtx.quadraticCurveTo(noticeX, noticeY + noticeH, noticeX, noticeY + noticeH - r);
+        targetCtx.lineTo(noticeX, noticeY + r);
+        targetCtx.quadraticCurveTo(noticeX, noticeY, noticeX + r, noticeY);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
 
-      targetCtx.save();
-      targetCtx.fillStyle = palette.noticeBg;
-      targetCtx.strokeStyle = palette.noticeBorder;
-      targetCtx.lineWidth = 1.5;
-      const r = 10;
-      targetCtx.beginPath();
-      targetCtx.moveTo(noticeX + r, noticeY);
-      targetCtx.lineTo(noticeX + noticeW - r, noticeY);
-      targetCtx.quadraticCurveTo(noticeX + noticeW, noticeY, noticeX + noticeW, noticeY + r);
-      targetCtx.lineTo(noticeX + noticeW, noticeY + noticeH - r);
-      targetCtx.quadraticCurveTo(noticeX + noticeW, noticeY + noticeH, noticeX + noticeW - r, noticeY + noticeH);
-      targetCtx.lineTo(noticeX + r, noticeY + noticeH);
-      targetCtx.quadraticCurveTo(noticeX, noticeY + noticeH, noticeX, noticeY + noticeH - r);
-      targetCtx.lineTo(noticeX, noticeY + r);
-      targetCtx.quadraticCurveTo(noticeX, noticeY, noticeX + r, noticeY);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
+        targetCtx.fillStyle = palette.noticeBar;
+        targetCtx.fillRect(noticeX + noticeW - 7, noticeY, 7, noticeH);
 
-      targetCtx.fillStyle = palette.noticeBar;
-      targetCtx.fillRect(noticeX + noticeW - 7, noticeY, 7, noticeH);
+        targetCtx.direction = 'rtl';
+        targetCtx.textAlign = 'right';
+        targetCtx.textBaseline = 'middle';
+        const labelTxt = 'توجه: ';
+        let nSize = Math.max(13, 20.5 * uiScale);
+        const maxNoticeTextW = noticeW - 48;
+        while (nSize > 11.5) {
+          targetCtx.font = `700 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          const lw = targetCtx.measureText(labelTxt).width;
+          targetCtx.font = `500 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          const bw = targetCtx.measureText(noticeText).width;
+          if (lw + bw <= maxNoticeTextW) break;
+          nSize -= 0.5;
+        }
 
-      targetCtx.direction = 'rtl';
-      targetCtx.textAlign = 'right';
-      targetCtx.textBaseline = 'middle';
-      const labelTxt = 'توجه: ';
-      let nSize = Math.max(13, 20.5 * uiScale);
-      const maxNoticeTextW = noticeW - 48;
-      while (nSize > 11.5) {
+        targetCtx.fillStyle = palette.noticeLabel;
         targetCtx.font = `700 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
-        const lw = targetCtx.measureText(labelTxt).width;
+        const labelW = targetCtx.measureText(labelTxt).width;
+        const textStartX = noticeX + noticeW - 24;
+        const textCenterY = noticeY + noticeH / 2 + 1;
+        targetCtx.fillText(labelTxt, textStartX, textCenterY);
+
+        targetCtx.fillStyle = palette.noticeBody;
         targetCtx.font = `500 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
-        const bw = targetCtx.measureText(noticeText).width;
-        if (lw + bw <= maxNoticeTextW) break;
-        nSize -= 0.5;
+        targetCtx.fillText(noticeText, textStartX - labelW, textCenterY);
+        targetCtx.restore();
+
+        if (outBoxes) {
+          outBoxes.notice = { x: noticeX - 4, y: noticeY - 4, w: noticeW + 8, h: noticeH + 8 };
+        }
       }
-
-      targetCtx.fillStyle = palette.noticeLabel;
-      targetCtx.font = `700 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      const labelW = targetCtx.measureText(labelTxt).width;
-      const textStartX = noticeX + noticeW - 24;
-      const textCenterY = noticeY + noticeH / 2 + 1;
-      targetCtx.fillText(labelTxt, textStartX, textCenterY);
-
-      targetCtx.fillStyle = palette.noticeBody;
-      targetCtx.font = `500 ${nSize}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(noticeText, textStartX - labelW, textCenterY);
-      targetCtx.restore();
 
       // ۶. بخش امضا و نام امضاکننده (پایین وسط درون کادر)
       const scalePct = Number(cfg.sigScale || 100);
@@ -4557,8 +4887,9 @@
       const sigSource = isLightInk ? (processedSignatureLightCanvas || processedSignatureCanvas) : processedSignatureCanvas;
 
       const sigCenterY = boxTop + 775 * hRatio;
-      const signerNameY = boxTop + 854 * hRatio;
-      const signerTitleY = boxTop + 892 * hRatio;
+      const signerNameY = boxTop + 854 * hRatio + secOff.signer.y;
+      const signerTitleY = boxTop + 892 * hRatio + secOff.signer.y;
+      const signerCenterX = boxCenterX + secOff.signer.x;
 
       if (sigSource) {
         const baseH = 108 * (scalePct / 100) * Math.min(1, hRatio, wRatio);
@@ -4567,19 +4898,43 @@
         const drawX = boxCenterX - drawW / 2 + offX;
         const drawY = sigCenterY - baseH / 2 + offY;
         targetCtx.drawImage(sigSource, drawX, drawY, drawW, baseH);
+
+        if (outBoxes) {
+          outBoxes.signature = { x: drawX - 8, y: drawY - 8, w: drawW + 16, h: baseH + 16 };
+        }
       }
 
-      targetCtx.direction = 'rtl';
-      targetCtx.textAlign = 'center';
-      targetCtx.textBaseline = 'middle';
+      if (signerName || signerTitle) {
+        targetCtx.direction = 'rtl';
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        let maxSigTxtW = 0;
 
-      targetCtx.fillStyle = palette.primary;
-      targetCtx.font = `800 ${Math.round(27 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(signerName, boxCenterX, signerNameY, boxW * 0.9);
+        if (signerName) {
+          targetCtx.fillStyle = palette.primary;
+          targetCtx.font = `800 ${Math.round(27 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          maxSigTxtW = Math.max(maxSigTxtW, Math.min(boxW * 0.9, targetCtx.measureText(signerName).width));
+          targetCtx.fillText(signerName, signerCenterX, signerNameY, boxW * 0.9);
+        }
 
-      targetCtx.fillStyle = palette.subText;
-      targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
-      targetCtx.fillText(signerTitle, boxCenterX, signerTitleY, boxW * 0.94);
+        if (signerTitle) {
+          targetCtx.fillStyle = palette.subText;
+          targetCtx.font = `600 ${Math.round(22 * uiScale)}px Vazirmatn, Tahoma, Arial, sans-serif`;
+          maxSigTxtW = Math.max(maxSigTxtW, Math.min(boxW * 0.94, targetCtx.measureText(signerTitle).width));
+          targetCtx.fillText(signerTitle, signerCenterX, signerName ? signerTitleY : signerNameY, boxW * 0.94);
+        }
+
+        if (outBoxes) {
+          const bW = Math.max(200, maxSigTxtW + 30);
+          const bH = (signerName && signerTitle ? (signerTitleY - signerNameY) : 0) + 48 * uiScale;
+          outBoxes.signer = {
+            x: signerCenterX - bW / 2,
+            y: signerNameY - 22 * uiScale,
+            w: bW,
+            h: Math.max(46, bH)
+          };
+        }
+      }
     }
 
     async function drawUserCertificate(name, nid, region) {
@@ -5193,20 +5548,23 @@
       updateLayoutRangeLabels();
       syncPreviewSafeBoxOverlay();
 
-      // تب تنظیمات: متن و عناوین گواهی
-      document.getElementById('cfgHeaderRight1').value = siteSettings.headerRightLine1 || DEFAULT_CONFIG.headerRightLine1;
-      document.getElementById('cfgHeaderRight2').value = siteSettings.headerRightLine2 || DEFAULT_CONFIG.headerRightLine2;
-      document.getElementById('cfgHeaderCenter').value = siteSettings.headerCenterTitle || DEFAULT_CONFIG.headerCenterTitle;
-      document.getElementById('cfgPageSubtitle').value = siteSettings.pageSubtitle || DEFAULT_CONFIG.pageSubtitle;
-      document.getElementById('cfgGreetingLine').value = siteSettings.greetingLine || DEFAULT_CONFIG.greetingLine;
-      document.getElementById('cfgBodyTemplate').value = siteSettings.bodyTemplate || DEFAULT_CONFIG.bodyTemplate;
-      document.getElementById('cfgNoticeText').value = siteSettings.noticeText || DEFAULT_CONFIG.noticeText;
+      // جایگاه مستقل هر بخش متن
+      draftSectionOffsets = cloneSectionOffsets(siteSettings.sectionOffsets);
+
+      // تب تنظیمات: متن و عناوین گواهی (پشتیبانی کامل از خالی گذاشتن هر فیلد)
+      document.getElementById('cfgHeaderRight1').value = getTextSetting(siteSettings, 'headerRightLine1');
+      document.getElementById('cfgHeaderRight2').value = getTextSetting(siteSettings, 'headerRightLine2');
+      document.getElementById('cfgHeaderCenter').value = getTextSetting(siteSettings, 'headerCenterTitle');
+      document.getElementById('cfgPageSubtitle').value = getTextSetting(siteSettings, 'pageSubtitle');
+      document.getElementById('cfgGreetingLine').value = getTextSetting(siteSettings, 'greetingLine');
+      document.getElementById('cfgBodyTemplate').value = getTextSetting(siteSettings, 'bodyTemplate');
+      document.getElementById('cfgNoticeText').value = getTextSetting(siteSettings, 'noticeText');
 
       // تب تنظیمات: مشخصات ثابت
-      document.getElementById('cfgLetterNumber').value = siteSettings.letterNumber || DEFAULT_CONFIG.letterNumber;
-      document.getElementById('cfgLetterDate').value = siteSettings.letterDate || DEFAULT_CONFIG.letterDate;
-      document.getElementById('cfgSignerName').value = siteSettings.signerName || DEFAULT_CONFIG.signerName;
-      document.getElementById('cfgSignerTitle').value = siteSettings.signerTitle || DEFAULT_CONFIG.signerTitle;
+      document.getElementById('cfgLetterNumber').value = getTextSetting(siteSettings, 'letterNumber');
+      document.getElementById('cfgLetterDate').value = getTextSetting(siteSettings, 'letterDate');
+      document.getElementById('cfgSignerName').value = getTextSetting(siteSettings, 'signerName');
+      document.getElementById('cfgSignerTitle').value = getTextSetting(siteSettings, 'signerTitle');
       document.getElementById('attendanceCodeSetting').value = siteSettings.attendanceCode || '';
 
       // تب تنظیمات: امضا
@@ -5216,6 +5574,7 @@
       document.getElementById('sigOffsetXVal').textContent = toPersianDigits(siteSettings.sigOffsetX || 0);
       document.getElementById('sigOffsetYInput').value = siteSettings.sigOffsetY || 0;
       document.getElementById('sigOffsetYVal').textContent = toPersianDigits(siteSettings.sigOffsetY || 0);
+      syncSectionNudgeSliders();
     }
 
     function getDraftSettingsFromAdminUI() {
@@ -5234,17 +5593,18 @@
         contentPadRight: Number(document.getElementById('contentPadRightInput').value || DEFAULT_CONFIG.contentPadRight),
         contentPadLeft: Number(document.getElementById('contentPadLeftInput').value || DEFAULT_CONFIG.contentPadLeft),
         contentTextScale: Number(document.getElementById('contentTextScaleInput').value || 100),
-        headerRightLine1: document.getElementById('cfgHeaderRight1').value.trim() || DEFAULT_CONFIG.headerRightLine1,
-        headerRightLine2: document.getElementById('cfgHeaderRight2').value.trim() || DEFAULT_CONFIG.headerRightLine2,
-        headerCenterTitle: document.getElementById('cfgHeaderCenter').value.trim() || DEFAULT_CONFIG.headerCenterTitle,
-        pageSubtitle: document.getElementById('cfgPageSubtitle').value.trim() || DEFAULT_CONFIG.pageSubtitle,
-        greetingLine: document.getElementById('cfgGreetingLine').value.trim() || DEFAULT_CONFIG.greetingLine,
-        bodyTemplate: document.getElementById('cfgBodyTemplate').value.trim() || DEFAULT_CONFIG.bodyTemplate,
-        noticeText: document.getElementById('cfgNoticeText').value.trim() || DEFAULT_CONFIG.noticeText,
-        letterNumber: document.getElementById('cfgLetterNumber').value.trim() || DEFAULT_CONFIG.letterNumber,
-        letterDate: document.getElementById('cfgLetterDate').value.trim() || DEFAULT_CONFIG.letterDate,
-        signerName: document.getElementById('cfgSignerName').value.trim() || DEFAULT_CONFIG.signerName,
-        signerTitle: document.getElementById('cfgSignerTitle').value.trim() || DEFAULT_CONFIG.signerTitle,
+        sectionOffsets: cloneSectionOffsets(draftSectionOffsets),
+        headerRightLine1: document.getElementById('cfgHeaderRight1').value.trim(),
+        headerRightLine2: document.getElementById('cfgHeaderRight2').value.trim(),
+        headerCenterTitle: document.getElementById('cfgHeaderCenter').value.trim(),
+        pageSubtitle: document.getElementById('cfgPageSubtitle').value.trim(),
+        greetingLine: document.getElementById('cfgGreetingLine').value.trim(),
+        bodyTemplate: document.getElementById('cfgBodyTemplate').value.trim(),
+        noticeText: document.getElementById('cfgNoticeText').value.trim(),
+        letterNumber: document.getElementById('cfgLetterNumber').value.trim(),
+        letterDate: document.getElementById('cfgLetterDate').value.trim(),
+        signerName: document.getElementById('cfgSignerName').value.trim(),
+        signerTitle: document.getElementById('cfgSignerTitle').value.trim(),
         attendanceCode: document.getElementById('attendanceCodeSetting').value.trim(),
         sigScale: Number(document.getElementById('sigScaleInput').value || 100),
         sigOffsetX: Number(document.getElementById('sigOffsetXInput').value || 0),
@@ -5264,13 +5624,60 @@
       document.getElementById('contentTextScaleVal').textContent = toPersianDigits(document.getElementById('contentTextScaleInput').value) + '٪';
     }
 
-    function syncPreviewSafeBoxOverlay() {
-      const overlay = document.getElementById('previewBoxOverlay');
-      const rectEl = document.getElementById('previewSafeRect');
-      const toggleEl = document.getElementById('togglePreviewGuideBox');
-      if (!overlay || !rectEl) return;
+    function getSectionOffsetPair(key) {
+      if (key === 'signature') {
+        return {
+          x: Number(document.getElementById('sigOffsetXInput').value || 0),
+          y: Number(document.getElementById('sigOffsetYInput').value || 0)
+        };
+      }
+      if (!draftSectionOffsets[key]) draftSectionOffsets[key] = { x: 0, y: 0 };
+      return draftSectionOffsets[key];
+    }
 
-      if (toggleEl && !toggleEl.checked) {
+    function setSectionOffsetPair(key, xVal, yVal) {
+      const cx = Math.max(-500, Math.min(500, Math.round(Number(xVal) || 0)));
+      const cy = Math.max(-450, Math.min(450, Math.round(Number(yVal) || 0)));
+      if (key === 'signature') {
+        const sx = Math.max(-120, Math.min(120, cx));
+        const sy = Math.max(-60, Math.min(60, cy));
+        document.getElementById('sigOffsetXInput').value = sx;
+        document.getElementById('sigOffsetYInput').value = sy;
+        document.getElementById('sigOffsetXVal').textContent = toPersianDigits(sx);
+        document.getElementById('sigOffsetYVal').textContent = toPersianDigits(sy);
+      } else {
+        draftSectionOffsets[key] = { x: cx, y: cy };
+      }
+      syncSectionNudgeSliders();
+    }
+
+    function syncSectionNudgeSliders() {
+      const sel = document.getElementById('activeSectionSelect');
+      const xIn = document.getElementById('sectionOffsetXInput');
+      const yIn = document.getElementById('sectionOffsetYInput');
+      if (!sel || !xIn || !yIn) return;
+
+      sel.value = activeSectionKey;
+      if (activeSectionKey === 'signature') {
+        xIn.min = -120; xIn.max = 120;
+        yIn.min = -60; yIn.max = 60;
+      } else {
+        xIn.min = -500; xIn.max = 500;
+        yIn.min = -450; yIn.max = 450;
+      }
+
+      const pair = getSectionOffsetPair(activeSectionKey);
+      xIn.value = pair.x;
+      yIn.value = pair.y;
+      document.getElementById('sectionOffsetXVal').textContent = toPersianDigits(pair.x);
+      document.getElementById('sectionOffsetYVal').textContent = toPersianDigits(pair.y);
+    }
+
+    function renderSectionBoxesOverlay() {
+      const overlay = document.getElementById('previewSectionsOverlay');
+      if (!overlay) return;
+
+      if (previewGuideMode !== 'sections') {
         overlay.classList.add('hidden');
         return;
       }
@@ -5278,29 +5685,87 @@
 
       const W = 1600;
       const H = 1131;
-      const pTop = Number(document.getElementById('contentPadTopInput').value || DEFAULT_CONFIG.contentPadTop);
-      const pBot = Number(document.getElementById('contentPadBottomInput').value || DEFAULT_CONFIG.contentPadBottom);
-      const pRight = Number(document.getElementById('contentPadRightInput').value || DEFAULT_CONFIG.contentPadRight);
-      const pLeft = Number(document.getElementById('contentPadLeftInput').value || DEFAULT_CONFIG.contentPadLeft);
+      const htmlParts = [];
 
-      const leftPct = (pLeft / W) * 100;
-      const topPct = (pTop / H) * 100;
-      const widthPct = Math.max(10, ((W - pLeft - pRight) / W) * 100);
-      const heightPct = Math.max(10, ((H - pTop - pBot) / H) * 100);
+      for (const meta of SECTION_META) {
+        const b = lastAdminSectionBoxes[meta.key];
+        if (!b || b.w <= 0 || b.h <= 0) continue;
 
-      rectEl.style.left = leftPct.toFixed(3) + '%';
-      rectEl.style.top = topPct.toFixed(3) + '%';
-      rectEl.style.width = widthPct.toFixed(3) + '%';
-      rectEl.style.height = heightPct.toFixed(3) + '%';
+        const leftPct = (Math.max(-200, Math.min(W - 40, b.x)) / W) * 100;
+        const topPct = (Math.max(-100, Math.min(H - 30, b.y)) / H) * 100;
+        const widthPct = (Math.max(40, Math.min(W, b.w)) / W) * 100;
+        const heightPct = (Math.max(30, Math.min(H, b.h)) / H) * 100;
+        const isSel = meta.key === activeSectionKey;
+
+        htmlParts.push(
+          `<div class="section-drag-box${isSel ? ' selected' : ''}" data-section-key="${meta.key}" style="left:${leftPct.toFixed(3)}%; top:${topPct.toFixed(3)}%; width:${widthPct.toFixed(3)}%; height:${heightPct.toFixed(3)}%;" title="برای جابجایی «${meta.label}» بکشید">` +
+          `<span class="section-drag-tag">${meta.label}</span>` +
+          `</div>`
+        );
+      }
+
+      overlay.innerHTML = htmlParts.join('');
+    }
+
+    function syncPreviewSafeBoxOverlay() {
+      const overlay = document.getElementById('previewBoxOverlay');
+      const rectEl = document.getElementById('previewSafeRect');
+      const secOverlay = document.getElementById('previewSectionsOverlay');
+      const nudgePanel = document.getElementById('sectionNudgePanel');
+
+      document.querySelectorAll('.preview-mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.previewMode === previewGuideMode);
+      });
+
+      if (nudgePanel) {
+        nudgePanel.classList.toggle('open', previewGuideMode === 'sections');
+      }
+
+      if (overlay && rectEl) {
+        if (previewGuideMode !== 'frame') {
+          overlay.classList.add('hidden');
+        } else {
+          overlay.classList.remove('hidden');
+          const W = 1600;
+          const H = 1131;
+          const pTop = Number(document.getElementById('contentPadTopInput').value || DEFAULT_CONFIG.contentPadTop);
+          const pBot = Number(document.getElementById('contentPadBottomInput').value || DEFAULT_CONFIG.contentPadBottom);
+          const pRight = Number(document.getElementById('contentPadRightInput').value || DEFAULT_CONFIG.contentPadRight);
+          const pLeft = Number(document.getElementById('contentPadLeftInput').value || DEFAULT_CONFIG.contentPadLeft);
+
+          const leftPct = (pLeft / W) * 100;
+          const topPct = (pTop / H) * 100;
+          const widthPct = Math.max(10, ((W - pLeft - pRight) / W) * 100);
+          const heightPct = Math.max(10, ((H - pTop - pBot) / H) * 100);
+
+          rectEl.style.left = leftPct.toFixed(3) + '%';
+          rectEl.style.top = topPct.toFixed(3) + '%';
+          rectEl.style.width = widthPct.toFixed(3) + '%';
+          rectEl.style.height = heightPct.toFixed(3) + '%';
+        }
+      }
+
+      if (secOverlay) {
+        if (previewGuideMode === 'sections') {
+          renderSectionBoxesOverlay();
+        } else {
+          secOverlay.classList.add('hidden');
+        }
+      }
     }
 
     let previewDebounce = null;
     function scheduleAdminLivePreview(delayMs = 60) {
       syncPreviewSafeBoxOverlay();
       clearTimeout(previewDebounce);
-      previewDebounce = setTimeout(() => {
+      previewDebounce = setTimeout(async () => {
         const draft = getDraftSettingsFromAdminUI();
-        drawCertificateOnCanvas(adminPreviewCanvas, adminPreviewCtx, 'علی رضایی', '1234567890', 'نجف‌آباد', draft);
+        const boxes = {};
+        await drawCertificateOnCanvas(adminPreviewCanvas, adminPreviewCtx, 'علی رضایی', '1234567890', 'نجف‌آباد', draft, boxes);
+        lastAdminSectionBoxes = boxes;
+        if (previewGuideMode === 'sections') {
+          renderSectionBoxesOverlay();
+        }
       }, delayMs);
     }
 
@@ -5774,9 +6239,128 @@
       });
     });
 
-    document.getElementById('togglePreviewGuideBox').addEventListener('change', () => {
-      syncPreviewSafeBoxOverlay();
+    document.querySelectorAll('.preview-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        previewGuideMode = btn.dataset.previewMode || 'frame';
+        syncPreviewSafeBoxOverlay();
+        if (previewGuideMode === 'sections') {
+          syncSectionNudgeSliders();
+          scheduleAdminLivePreview(10);
+        }
+      });
     });
+
+    document.getElementById('jumpToSectionDragBtn').addEventListener('click', () => {
+      previewGuideMode = 'sections';
+      syncPreviewSafeBoxOverlay();
+      syncSectionNudgeSliders();
+      scheduleAdminLivePreview(10);
+      const target = document.getElementById('adminPreviewFieldWrap');
+      if (target && target.scrollIntoView) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      showToast('حالت جابجایی تک‌تک بخش‌ها فعال شد. هر نوشته را روی پیش‌نمایش بگیرید و بکشید.');
+    });
+
+    document.getElementById('activeSectionSelect').addEventListener('change', (e) => {
+      activeSectionKey = e.target.value || 'body';
+      syncSectionNudgeSliders();
+      renderSectionBoxesOverlay();
+    });
+
+    document.getElementById('sectionOffsetXInput').addEventListener('input', () => {
+      const pair = getSectionOffsetPair(activeSectionKey);
+      setSectionOffsetPair(activeSectionKey, document.getElementById('sectionOffsetXInput').value, pair.y);
+      scheduleAdminLivePreview(20);
+    });
+
+    document.getElementById('sectionOffsetYInput').addEventListener('input', () => {
+      const pair = getSectionOffsetPair(activeSectionKey);
+      setSectionOffsetPair(activeSectionKey, pair.x, document.getElementById('sectionOffsetYInput').value);
+      scheduleAdminLivePreview(20);
+    });
+
+    document.getElementById('resetSingleSectionPosBtn').addEventListener('click', () => {
+      setSectionOffsetPair(activeSectionKey, 0, 0);
+      scheduleAdminLivePreview(10);
+      showToast('جایگاه این بخش به حالت پیش‌فرض بازگشت.');
+    });
+
+    document.getElementById('resetAllSectionPosBtn').addEventListener('click', () => {
+      draftSectionOffsets = cloneSectionOffsets(DEFAULT_CONFIG.sectionOffsets);
+      document.getElementById('sigOffsetXInput').value = 0;
+      document.getElementById('sigOffsetYInput').value = 0;
+      document.getElementById('sigOffsetXVal').textContent = '۰';
+      document.getElementById('sigOffsetYVal').textContent = '۰';
+      syncSectionNudgeSliders();
+      scheduleAdminLivePreview(10);
+      showToast('جایگاه تمام بخش‌های متن و امضا به پیش‌فرض بازگشت.');
+    });
+
+    // کشیدن مستقیم هر بخش متن روی پیش‌نمایش (موس و لمس موبایل)
+    (function initInteractiveSectionDrag() {
+      const stageEl = document.getElementById('adminPreviewStage');
+      const secOverlay = document.getElementById('previewSectionsOverlay');
+      if (!stageEl || !secOverlay) return;
+
+      const W = 1600;
+      const H = 1131;
+      let secDrag = null;
+
+      secOverlay.addEventListener('pointerdown', (e) => {
+        const box = e.target.closest('.section-drag-box');
+        if (!box) return;
+        const key = box.dataset.sectionKey;
+        if (!key) return;
+        e.preventDefault();
+
+        activeSectionKey = key;
+        syncSectionNudgeSliders();
+
+        const rect = stageEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const startPair = getSectionOffsetPair(key);
+        secDrag = {
+          key,
+          startX: e.clientX,
+          startY: e.clientY,
+          stageW: rect.width,
+          stageH: rect.height,
+          origX: startPair.x,
+          origY: startPair.y
+        };
+
+        secOverlay.querySelectorAll('.section-drag-box').forEach(el => {
+          el.classList.toggle('selected', el.dataset.sectionKey === key);
+        });
+        box.classList.add('dragging');
+        if (box.setPointerCapture) {
+          try { box.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!secDrag) return;
+        e.preventDefault();
+
+        const dx = (e.clientX - secDrag.startX) * (W / secDrag.stageW);
+        const dy = (e.clientY - secDrag.startY) * (H / secDrag.stageH);
+
+        setSectionOffsetPair(secDrag.key, secDrag.origX + dx, secDrag.origY + dy);
+        scheduleAdminLivePreview(18);
+      }, { passive: false });
+
+      function endSecDrag() {
+        if (!secDrag) return;
+        secDrag = null;
+        secOverlay.querySelectorAll('.section-drag-box.dragging').forEach(el => el.classList.remove('dragging'));
+        scheduleAdminLivePreview(10);
+      }
+
+      window.addEventListener('pointerup', endSecDrag);
+      window.addEventListener('pointercancel', endSecDrag);
+    })();
 
     document.getElementById('presetOrnateFrameBtn').addEventListener('click', () => {
       document.getElementById('contentPadTopInput').value = 185;
@@ -5953,6 +6537,7 @@
         document.getElementById('sigScaleVal').textContent = toPersianDigits(document.getElementById('sigScaleInput').value) + '٪';
         document.getElementById('sigOffsetXVal').textContent = toPersianDigits(document.getElementById('sigOffsetXInput').value);
         document.getElementById('sigOffsetYVal').textContent = toPersianDigits(document.getElementById('sigOffsetYInput').value);
+        if (activeSectionKey === 'signature') syncSectionNudgeSliders();
         scheduleAdminLivePreview();
       });
     });
